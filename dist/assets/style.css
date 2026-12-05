@@ -1,0 +1,3 @@
+[hidden] { display: none !important; }
+body { font-family: system-ui, sans-serif; line-height: 1.6; margin: 0 auto; max-width: 64rem; padding: 1rem; }
+label, input, textarea { display: block; }
