@@ -1,5 +1,9 @@
 {
   "name": "Елубаев Ильяс",
+  "language": {
+    "code": "RU",
+    "name": "Русский"
+  },
   "nav": {
     "home": "Главная",
     "education": "Образование",
@@ -51,9 +55,14 @@
     "Операционные системы и системное программирование",
     "Сети и телекоммуникации"
   ],
-  "project": "devops-api: учебный проект с небольшим REST API (Python, Flask, PostgreSQL). Главное в нём — путь кода от коммита до Docker-образа в приватном registry. Работает локально на моём ноутбуке (WSL2).",
+  "project_name": "devops-api",
+  "project": "Учебный проект с небольшим REST API (Python, Flask, PostgreSQL). Главное в нём — путь кода от коммита до Docker-образа в приватном registry. Работает локально на моём ноутбуке (WSL2).",
   "pipeline": "GitLab CI с собственным раннером: линтер, тесты, Quality Gate в SonarQube, сборка, публикация в Nexus. Пароль базы данных хранится в HashiCorp Vault. Стадия деплоя запланирована, но ещё не сделана.",
   "achievement": "Третье место в Agentic Football Cup — чемпионате по созданию ИИ футбольных агентов (Halyk × AWS), Halyk OIY Tech 2026.",
+  "activities": [
+    "devops-api",
+    "Agentic Football Cup"
+  ],
   "contact": {
     "email": "Эл. почта",
     "gitlab": "GitLab",

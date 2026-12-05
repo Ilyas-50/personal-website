@@ -1,5 +1,9 @@
 {
   "name": "Yelubayev Ilyas",
+  "language": {
+    "code": "EN",
+    "name": "English"
+  },
   "nav": {
     "home": "Home",
     "education": "Education",
@@ -51,9 +55,14 @@
     "Operating Systems and System Programming",
     "Networks and Telecommunications"
   ],
-  "project": "devops-api: a learning project with a small REST API (Python, Flask, PostgreSQL). The focus is the path of code from commit to a Docker image in a private registry. It runs locally on my laptop (WSL2).",
+  "project_name": "devops-api",
+  "project": "A learning project with a small REST API (Python, Flask, PostgreSQL). The focus is the path of code from commit to a Docker image in a private registry. It runs locally on my laptop (WSL2).",
   "pipeline": "GitLab CI with my own runner: lint, test, SonarQube quality gate, build, publish to Nexus. The database password is kept in HashiCorp Vault. A deployment stage is planned, not yet built.",
   "achievement": "Third place at the Agentic Football Cup, an AI football agents championship (Halyk × AWS), Halyk OIY Tech 2026.",
+  "activities": [
+    "devops-api",
+    "Agentic Football Cup"
+  ],
   "contact": {
     "email": "E-mail",
     "gitlab": "GitLab",

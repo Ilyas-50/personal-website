@@ -12,7 +12,7 @@ SRC = ROOT / "src"
 DIST = ROOT / "dist"
 
 LANGUAGES = ("en", "ru", "kk")
-SWITCH = (("kk", "KZ"), ("ru", "RU"), ("en", "EN"))
+SWITCH_ORDER = ("kk", "ru", "en")  # order of the language buttons
 PAGES = {"home": "index.html", "education": "education.html", "projects": "projects.html",
          "contact": "contact.html", "privacy": "privacy.html"}
 
@@ -74,11 +74,19 @@ def render(template_name, values):
         raise BuildError(f"{template_name}: no value or translation for ${error.args[0]}") from error
 
 
+def list_items(values, indent=8):
+    """<li> elements for a list of plain strings."""
+    return "\n".join(f"{' ' * indent}<li>{escape(item)}</li>" for item in values)
+
+
 def page_values(text):
     """Escaped template values: "nav.home" becomes $nav_home."""
     values = {key.replace(".", "_"): escape(value) for key, value in flatten(text).items()}
     values.update(email=EMAIL, repo_url=f"https://{REPOSITORY}", repo_text=REPOSITORY)
-    values["subject_items"] = "\n".join(f"        <li>{escape(item)}</li>" for item in text["subjects"])
+    # Every list of strings in the language file becomes $<key>_items, e.g. $subjects_items.
+    for key, value in text.items():
+        if isinstance(value, list) and all(isinstance(item, str) for item in value):
+            values[f"{key}_items"] = list_items(value)
     links = ((f"mailto:{EMAIL}", values["contact_email"], EMAIL),
              (f"https://{GITLAB}", values["contact_gitlab"], GITLAB),
              (f"https://{LINKEDIN}", values["contact_linkedin"], LINKEDIN))
@@ -88,7 +96,7 @@ def page_values(text):
     return values
 
 
-def build_page(lang, page, text):
+def build_page(lang, page, text, data):
     values = page_values(text)
     filename = PAGES[page]
     values["lang"] = lang
@@ -99,8 +107,9 @@ def build_page(lang, page, text):
         for key, target in PAGES.items())
     values["language_links"] = "\n".join(
         '        <li><a href="../{0}/{1}" lang="{0}" hreflang="{0}"{2}>{3}</a></li>'.format(
-            code, filename, ' aria-current="true"' if code == lang else "", label)
-        for code, label in SWITCH)
+            code, filename, ' aria-current="true"' if code == lang else "",
+            escape(data[code]["language"]["code"]))
+        for code in SWITCH_ORDER)
     values["content"] = render(f"{page}.html", values).rstrip()
     values["scripts"] = '  <script src="../assets/form.js" defer></script>\n' if page == "contact" else ""
     write(DIST / lang / filename, render("layout.html", values))
@@ -113,8 +122,8 @@ def build_standalone(data):
 
     selector = "\n".join(
         f'    <p lang="{code}"><a class="action" href="{code}/index.html" hreflang="{code}">'
-        f'{label}: {escape(data[code]["ui"]["choose_language"])}</a></p>'
-        for code, label in SWITCH)
+        f'{escape(data[code]["language"]["name"])}</a></p>'
+        for code in SWITCH_ORDER)
     write(DIST / "index.html", render("standalone.html", dict(
         shared, root="", title=escape(en["name"]), heading=escape(en["name"]), content=selector)))
 
@@ -124,7 +133,7 @@ def build_standalone(data):
         f'      <h2>{escape(data[code]["not_found"]["title"])}</h2>\n'
         f'      <p><a class="action" href="/{code}/index.html">{escape(data[code]["not_found"]["home"])}</a></p>\n'
         f'    </section>'
-        for code, _ in SWITCH)
+        for code in SWITCH_ORDER)
     write(DIST / "404.html", render("standalone.html", dict(
         shared, root="/", title=f'404: {escape(en["not_found"]["title"])}', heading="404", content=blocks)))
 
@@ -135,7 +144,7 @@ def build():
         shutil.rmtree(DIST)
     for lang in LANGUAGES:
         for page in PAGES:
-            build_page(lang, page, data[lang])
+            build_page(lang, page, data[lang], data)
     build_standalone(data)
     shutil.copytree(SRC / "assets", DIST / "assets")
     write(DIST / "vercel.json", json.dumps({"cleanUrls": False, "trailingSlash": True}, indent=2) + "\n")
