@@ -209,6 +209,8 @@ def main(base, axe_path=None):
             q = parse_qs(urlsplit(nav[-1]).query)
             if q.get("subject") != [name] or q.get("body", [""])[0] != msg.replace("\n", "\r\n") + "\r\n\r\n" + name:
                 fails.append(f"{lang}: {q}")
+            if not page.locator("#no-app").is_visible() or EMAIL not in page.inner_text("#no-app"):
+                fails.append(f"{lang}: no-app hint not shown")
         record("T-12", "Form: valid input opens e-mail", fails, "mailto to the author with name as subject and message plus name as body; Cyrillic, Kazakh letters and line breaks encoded correctly")
 
         # T-13 footer privacy link keeps the language (AC-13)

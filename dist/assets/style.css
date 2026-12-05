@@ -228,6 +228,7 @@ textarea { resize: vertical; }
 .hint { display: block; margin-bottom: 0.25rem; color: var(--muted); font-size: 0.875rem; }
 .error { display: block; margin-top: 0.25rem; color: var(--error); font-weight: 600; }
 .error:empty { display: none; }
+.no-app { margin: 0.75rem 0 0; font-size: 0.875rem; }
 
 /* Footer */
 .site-footer { border-top: 1px solid var(--border); background: var(--surface); }

@@ -34,6 +34,7 @@
     }
     var name = rules[0].field.value.trim();
     var message = rules[1].field.value.trim().replace(/\r?\n/g, "\r\n");
+    document.getElementById("no-app").hidden = false;
     window.location.href = "mailto:" + form.dataset.email +
       "?subject=" + encodeURIComponent(name) +
       "&body=" + encodeURIComponent(message + "\r\n\r\n" + name);

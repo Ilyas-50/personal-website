@@ -21,6 +21,8 @@ $contact_links
             <span id="message-error" class="error" role="alert" data-message="$contact_error_message"></span>
           </p>
           <button class="button" type="submit">$contact_submit</button>
+          <!-- Shown by form.js after a valid submit: the page cannot tell whether an app opened. -->
+          <p class="no-app" role="status"><span id="no-app" hidden>$contact_no_app <a href="mailto:$email">$email</a>.</span></p>
         </form>
       </div>
     </div>
