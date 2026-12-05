@@ -508,6 +508,67 @@ def main(base, axe_path=None):
                 fails.append(f"{lang}: {during} visible copies while typing, {after} after, text {text!r}")
         bare.close()
         record("T-30", "Typed role line without the stylesheet", fails, "with style.css blocked, the role line is visible once while it is typed and once afterwards, in 3 languages")
+
+        # Contrast of two CSS colours (rgb or rgba over an opaque background), WCAG formula
+        contrast_js = """([a, b]) => { const rgb = c => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
+            const lum = c => { const v = rgb(c).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+              return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+            const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); }"""
+        ink = "rgb(11, 18, 32)"  # --ink: header and hero background
+
+        # T-31 the terminal input is recognisable before focus (D-16, manual test)
+        fails = []
+        hints = {"en": ("Type a command, e.g. help", "Type a command or tap one below"),
+                 "ru": ("Введите команду, напр. help", "Введите команду или нажмите кнопку ниже"),
+                 "kk": ("Команда жазыңыз, мысалы help", "Команда жазыңыз немесе төмендегі батырманы басыңыз")}
+        for lang in LANGS:
+            for width in (320, 360, 1366):
+                tab = browser.new_page(viewport={"width": width, "height": 800})
+                tab.goto(base + f"{lang}/index.html")
+                field = tab.locator("#terminal-input")
+                fits = field.evaluate("""e => { const s = getComputedStyle(e); const ph = getComputedStyle(e, '::placeholder');
+                    const c = document.createElement('canvas').getContext('2d');
+                    c.font = ph.fontSize + ' ' + ph.fontFamily;
+                    return c.measureText(e.placeholder).width <= e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight); }""")
+                placeholder = field.get_attribute("placeholder")
+                border = field.evaluate("e => [getComputedStyle(e).borderBottomWidth, getComputedStyle(e).borderBottomColor]")
+                ratio = tab.evaluate(contrast_js, [border[1], ink])
+                cursor_before = tab.locator(".terminal-cursor").is_visible()
+                hint = tab.locator(".terminal-hint")
+                hint_text = hint.inner_text() if hint.count() else None
+                above = tab.evaluate("(()=>{const h=document.querySelector('.terminal-hint');return !!h&&h.getBoundingClientRect().bottom<=document.querySelector('.terminal-chips ul').getBoundingClientRect().top})()")
+                field.focus()
+                cursor_focused = tab.locator(".terminal-cursor").is_visible()
+                if (placeholder, hint_text) != hints[lang] or float(border[0][:-2]) < 1 or ratio < 3 \
+                        or not cursor_before or cursor_focused or not hint_text or not above or not fits:
+                    fails.append(f"{lang} {width}px: placeholder {placeholder!r}, border {border} ({ratio:.1f}:1), "
+                                 f"cursor before/after focus {cursor_before}/{cursor_focused}, hint {hint_text!r} above chips {above}, whole placeholder visible {fits}")
+                tab.close()
+        record("T-31", "Terminal input is recognisable (D-16)", fails, "in 3 languages at 320, 360 and 1366 px: translated placeholder shown in full, input border with >= 3:1 contrast, blinking block cursor before focus (hidden on focus), translated hint line above the command chips")
+
+        # T-32 the language switch is easy to spot (D-17, manual test)
+        fails = []
+        labels = {"en": "Language", "ru": "Язык", "kk": "Тіл"}
+        for width in (1366, 360):
+            tab = browser.new_page(viewport={"width": width, "height": 800})
+            for lang in LANGS:
+                tab.goto(base + f"{lang}/education.html")
+                group = tab.locator(".language ul")
+                border = group.evaluate("e => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopColor]")
+                ratio = tab.evaluate(contrast_js, [border[1], ink])
+                size = tab.locator(".language a").first.evaluate("e => parseFloat(getComputedStyle(e).fontSize)")
+                label = tab.locator(".language-label")
+                if float(border[0][:-2]) < 1 or ratio < 3 or size < 15:
+                    fails.append(f"{lang} {width}px: border {border} ({ratio:.1f}:1), code size {size}px")
+                if width >= 768:
+                    if not label.count() or not label.is_visible():
+                        fails.append(f"{lang} {width}px: no visible language label")
+                    else:
+                        box = label.bounding_box(); first = tab.locator(".language a").first.bounding_box()
+                        if label.inner_text() != labels[lang] or box["x"] >= first["x"]:
+                            fails.append(f"{lang} {width}px: label {label.inner_text()!r} not before the codes")
+            tab.close()
+        record("T-32", "Language switch is easy to spot (D-17)", fails, "bordered group (>= 3:1 contrast) with codes at >= 15 px at 360 and 1366 px; translated label Language / Язык / Тіл before the codes from 768 px")
         browser.close()
 
 

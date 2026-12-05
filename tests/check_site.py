@@ -45,7 +45,8 @@ OVERCLAIM = r"(?i)passionat|\bexpert|innovat|\bproduction\b|страстн|эк�
 
 # Home and Projects sections (CHG-01): selector-free counts of headings and list items per page.
 SECTIONS = {
-    "index.html": {"h2": 6, "skill-group": 4, "list": 3, "icon-list": 1, "icon": 3},
+    "index.html": {"h2": 6, "skill-group": 4, "list": 3, "icon-list": 1, "icon": 3,
+                   "terminal-cursor": 1, "terminal-hint": 1},  # D-16: the input looks like an input
     "projects.html": {"project-title": 3, "card-art": 3},
 }
 
@@ -75,6 +76,7 @@ class Page(HTMLParser):
         self.classes = {}         # class name -> number of elements
         self.h2 = 0
         self.refresh = None
+        self.placeholders = {}    # input id -> placeholder
         self.svg_visible = 0      # <svg> without aria-hidden="true"
         self.data = {}            # id -> text of <script type="application/json">
         self.assets = []          # local stylesheet and script URLs
@@ -104,6 +106,8 @@ class Page(HTMLParser):
             self.h2 += 1
         for name in (a.get("class") or "").split():
             self.classes[name] = self.classes.get(name, 0) + 1
+        if tag == "input" and a.get("id"):
+            self.placeholders[a["id"]] = a.get("placeholder") or ""
         if tag == "svg" and a.get("aria-hidden") != "true":
             self.svg_visible += 1
         if tag == "script" and a.get("type") == "application/json":
@@ -283,6 +287,16 @@ def check():
         duration = float(seconds.group(1)) / (1000 if seconds and seconds.group(2) == "ms" else 1) if seconds else 0
         if duration < MIN_LOOP_SECONDS:
             errors.append(f"assets/style.css: endless animation faster than {MIN_LOOP_SECONDS}s: {declaration.strip()!r}")
+
+    # D-16, D-17: terminal placeholder on Home; visible language label in every page header
+    for lang in LANGUAGES:
+        home = pages.get(DIST / lang / "index.html")
+        if home and not home.placeholders.get("terminal-input", "").strip():
+            errors.append(f"{lang}/index.html: terminal input without a placeholder")
+        for filename in PAGES:
+            page = pages.get(DIST / lang / filename)
+            if page and page.classes.get("language-label", 0) != 1:
+                errors.append(f"{lang}/{filename}: no visible language label")
 
     # Root page: immediate redirect to the English home page, canonical URL and a visible link (CHG-01)
     root = pages.get(DIST / "index.html")

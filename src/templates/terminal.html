@@ -14,12 +14,15 @@
             <form class="terminal-form" hidden>
               <label class="visually-hidden" for="terminal-input">$terminal_label</label>
               <span class="terminal-prompt" aria-hidden="true">$terminal_prompt</span>
-              <input id="terminal-input" name="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+              <span class="terminal-field">
+                <input id="terminal-input" name="command" type="text" placeholder="$terminal_placeholder" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+                <span class="terminal-cursor" aria-hidden="true"></span>
+              </span>
             </form>
           </div>
         </div>
         <div class="terminal-chips" hidden>
-          <p class="terminal-chips-label" id="terminal-chips-label">$terminal_chips_label</p>
+          <p class="terminal-hint" id="terminal-chips-label">$terminal_hint</p>
           <ul aria-labelledby="terminal-chips-label">
 $terminal_chip_items
           </ul>

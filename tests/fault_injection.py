@@ -49,6 +49,8 @@ FAULTS = (
     ("stale CSS hash", HOME, "style.css?v=", "style.css?v=0", "file hash is"),
     ("JS without version", HOME, "motion.js?v=", "motion.js?x=", "file hash is"),
     ("changed CSS, old hash", "dist/assets/style.css", None, "\n/* edited after the build */\n", "file hash is"),
+    ("terminal placeholder missing", HOME, 'placeholder="Type a command, e.g. help"', 'placeholder=""', "without a placeholder"),
+    ("language label missing", "dist/ru/projects.html", 'class="language-label"', 'class="label"', "no visible language label"),
     ("wrong canonical", "dist/index.html", 'personal-website/en/index.html"', 'personal-website/ru/index.html"', "canonical is"),
 )
 

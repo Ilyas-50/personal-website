@@ -130,5 +130,17 @@
   "name": "Typed role line without the stylesheet",
   "passed": true,
   "actual": "with style.css blocked, the role line is visible once while it is typed and once afterwards, in 3 languages"
+ },
+ {
+  "id": "T-31",
+  "name": "Terminal input is recognisable (D-16)",
+  "passed": true,
+  "actual": "in 3 languages at 320, 360 and 1366 px: translated placeholder shown in full, input border with >= 3:1 contrast, blinking block cursor before focus (hidden on focus), translated hint line above the command chips"
+ },
+ {
+  "id": "T-32",
+  "name": "Language switch is easy to spot (D-17)",
+  "passed": true,
+  "actual": "bordered group (>= 3:1 contrast) with codes at >= 15 px at 360 and 1366 px; translated label Language / Язык / Тіл before the codes from 768 px"
  }
 ]

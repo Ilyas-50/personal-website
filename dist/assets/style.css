@@ -105,7 +105,10 @@ main:focus { outline: none; }
   border-radius: 1px;
   background: var(--accent-on-ink);
 }
-.language { grid-area: lang; }
+/* Language switch (D-17): a bordered group, with a text label on wider screens */
+.language { grid-area: lang; display: flex; align-items: center; gap: 0.5rem; }
+.language-label { display: none; color: var(--on-ink-muted); font-size: 0.85rem; }
+.site-header .language ul { border: 1px solid #64799b; border-radius: 0.5rem; padding: 0 0.15rem; }
 .main-nav { grid-area: nav; min-width: 0; }
 .site-header ul { display: flex; margin: 0; padding: 0; list-style: none; }
 .main-nav ul {
@@ -146,7 +149,7 @@ main:focus { outline: none; }
 .site-header nav a:hover::after, .site-header nav a:focus-visible::after { transform: scaleX(1); opacity: 0.55; }
 .site-header nav a[aria-current]::after { transform: scaleX(1); opacity: 1; }
 .site-header nav a:focus-visible { outline-offset: -3px; text-decoration: none; }
-.language a { padding: 0 0.5rem; font-family: var(--mono); font-size: 0.875rem; }
+.site-header .language a { min-height: 44px; padding: 0 0.55rem; font-family: var(--mono); font-size: 0.95rem; font-weight: 600; }
 
 /* Dark band with the page title */
 .band {
@@ -270,14 +273,18 @@ textarea { resize: vertical; }
   .subjects li { break-inside: avoid; }
 }
 
+@media (min-width: 48rem) {
+  .language-label { display: inline; }
+}
+
 @media (min-width: 64rem) {
   .header-inner {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "name nav lang";
   }
   .main-nav ul { justify-content: flex-end; margin: 0; border-top: 0; }
-  .site-header nav a { min-height: 64px; }
-  .language { margin-left: 0.5rem; padding-left: 0.5rem; border-left: 1px solid var(--ink-line); }
+  .site-header .main-nav a { min-height: 64px; }
+  .language { margin-left: 0.75rem; }
   .subjects { columns: 3; }
 }
 
@@ -501,22 +508,48 @@ textarea { resize: vertical; }
 .terminal-error { color: #fca5a5; }
 .terminal-output a { color: var(--accent-on-ink); }
 .terminal-form { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; }
+/* Input looks like an input before focus (D-16): border, placeholder, blinking block cursor */
+.terminal-field { position: relative; display: flex; flex: 1; min-width: 0; }
 .terminal-form input {
   flex: 1;
   min-width: 0;
   min-height: 44px;
-  padding: 0 0.4rem;
-  border: 1px solid transparent;
-  border-radius: 0.3rem;
-  background: transparent;
+  padding: 0 0.5rem 0 1.35rem;
+  border: 1px solid #64799b;
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.05);
   color: #ffffff;
   caret-color: var(--accent-on-ink);
   font: inherit;
   font-size: 1rem;
 }
-.terminal-form input:focus-visible { border-color: transparent; }
+.terminal-form input::placeholder { color: var(--on-ink-muted); opacity: 1; }
+.terminal-form input:focus { border-color: var(--accent-on-ink); }
+.terminal-cursor {
+  position: absolute;
+  top: 50%;
+  left: 0.5rem;
+  width: 0.5rem;
+  height: 1.05rem;
+  margin-top: -0.525rem;
+  background: var(--accent-on-ink);
+  pointer-events: none;
+  animation: caret 1s steps(1) infinite;
+}
+.terminal-form input:focus ~ .terminal-cursor,
+.terminal-form input:not(:placeholder-shown) ~ .terminal-cursor { display: none; }
+/* Narrow screens: the input gets its own line, so the whole placeholder fits */
+@media (max-width: 30rem) {
+  .terminal-body { padding-right: 0.7rem; padding-left: 0.7rem; }
+  .terminal-form { flex-wrap: wrap; row-gap: 0.25rem; }
+  .terminal-field { flex-basis: 100%; }
+  .terminal-form input { padding-right: 0.3rem; padding-left: 1.1rem; }
+  .terminal-cursor { left: 0.4rem; width: 0.42rem; }
+  /* the typed text stays 16 px (no zoom on phones); only the placeholder is smaller */
+  .terminal-form input::placeholder { font-size: 0.75rem; }
+}
 .terminal-chips { margin-top: 0.9rem; }
-.terminal-chips-label { margin: 0 0 0.4rem; color: var(--on-ink-muted); font-size: 0.85rem; }
+.terminal-hint { margin: 0 0 0.45rem; color: var(--on-ink); font-size: 0.9rem; }
 .terminal-chips ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
 .chip-button {
   min-width: 44px;

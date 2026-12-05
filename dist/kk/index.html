@@ -7,7 +7,7 @@
   <meta name="description" content="ҚБТУ студенті, DevOps, инфрақұрылым және ақпараттық қауіпсіздік бағытында дамып келе жатқан Елубаев Ильястың жеке сайты.">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="../assets/style.css?v=9a8a5ce689">
+  <link rel="stylesheet" href="../assets/style.css?v=6898f3eae4">
 </head>
 <body>
   <a class="skip-link" href="#main">Негізгі мазмұнға өту</a>
@@ -15,6 +15,7 @@
     <div class="wrap header-inner">
       <a class="site-name" href="index.html">Елубаев Ильяс</a>
       <nav class="language" aria-label="Тіл">
+        <span class="language-label" aria-hidden="true">Тіл</span>
         <ul>
           <li><a href="../kk/index.html" lang="kk" hreflang="kk" aria-label="KZ, Қазақша" aria-current="true">KZ</a></li>
           <li><a href="../ru/index.html" lang="ru" hreflang="ru" aria-label="RU, Русский">RU</a></li>
@@ -100,12 +101,15 @@
             <form class="terminal-form" hidden>
               <label class="visually-hidden" for="terminal-input">Терминал командасы</label>
               <span class="terminal-prompt" aria-hidden="true">visitor@ilyas:~$</span>
-              <input id="terminal-input" name="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+              <span class="terminal-field">
+                <input id="terminal-input" name="command" type="text" placeholder="Команда жазыңыз, мысалы help" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+                <span class="terminal-cursor" aria-hidden="true"></span>
+              </span>
             </form>
           </div>
         </div>
         <div class="terminal-chips" hidden>
-          <p class="terminal-chips-label" id="terminal-chips-label">Командалар</p>
+          <p class="terminal-hint" id="terminal-chips-label">Команда жазыңыз немесе төмендегі батырманы басыңыз</p>
           <ul aria-labelledby="terminal-chips-label">
             <li><button class="chip-button" type="button" data-command="help">help</button></li>
             <li><button class="chip-button" type="button" data-command="whoami">whoami</button></li>
