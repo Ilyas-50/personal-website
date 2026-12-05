@@ -17,6 +17,9 @@ SWITCH_ORDER = ("kk", "ru", "en")  # order of the language buttons
 PAGES = {"home": "index.html", "education": "education.html", "projects": "projects.html",
          "contact": "contact.html", "privacy": "privacy.html"}
 
+# Page-specific scripts after motion.js (all are progressive enhancement)
+PAGE_SCRIPTS = {"contact": ("form.js",)}
+
 # Path of the live site on GitHub Pages. Only 404.html uses it: GitHub serves that
 # page at any depth, so its links cannot be relative.
 SITE_BASE = "/personal-website/"
@@ -155,7 +158,8 @@ def build_page(lang, page, text, data):
             escape(data[code]["language"]["code"]), escape(data[code]["language"]["name"]))
         for code in SWITCH_ORDER)
     values["content"] = render(f"{page}.html", values).rstrip()
-    values["scripts"] = '  <script src="../assets/form.js" defer></script>\n' if page == "contact" else ""
+    values["scripts"] = "".join(f'  <script src="../assets/{name}" defer></script>\n'
+                                for name in ("motion.js",) + PAGE_SCRIPTS.get(page, ()))
     write(STAGING / lang / filename, render("layout.html", values))
 
 
