@@ -1,6 +1,7 @@
 {
   "name": "Yelubayev Ilyas",
-  "role": "KBTU student, future DevOps engineer",
+  "role": "2nd-year student at KBTU · DevOps and infrastructure",
+  "location": "Almaty, Kazakhstan",
   "language": {
     "code": "EN",
     "name": "English"
@@ -12,12 +13,12 @@
     "contact": "Contact",
     "privacy": "Privacy"
   },
-  "description": "Personal website of Yelubayev Ilyas, a KBTU student interested in DevOps.",
+  "description": "Personal website of Yelubayev Ilyas, a KBTU student moving towards DevOps, infrastructure and information security.",
   "ui": {
     "skip": "Skip to content",
     "nav_label": "Main navigation",
     "language_label": "Language",
-    "interests": "Interests and hobbies",
+    "interests": "Interests",
     "featured": "Featured project",
     "plans": "Future plans",
     "university": "University",
@@ -29,8 +30,81 @@
     "achievement": "Achievement",
     "activities": "Activities",
     "skills": "Skills and tools",
-    "planned": "planned"
+    "planned": "planned",
+    "about": "About me",
+    "current": "Currently working on",
+    "beyond": "Beyond technology",
+    "goals": "Goals",
+    "long_term": "Long term",
+    "includes": "What it includes",
+    "tools": "Tools"
   },
+  "about": "I am a 2nd-year student at Kazakh-British Technical University (KBTU) in Almaty, in the Computer Systems and Software programme (2024–2028, expected). I am moving towards DevOps, infrastructure and information security. I learn best by practice, so I add my own projects to my university studies.",
+  "interests": [
+    "Linux and system administration",
+    "DevOps and automation: CI/CD, Docker, GitLab",
+    "Monitoring and infrastructure",
+    "Information security, IT audit and risk management (an interest, not experience)"
+  ],
+  "current": [
+    "My Debian home server",
+    "The GitLab CI/CD project devops-api",
+    "Preparing for a DevOps internship"
+  ],
+  "skill_groups": [
+    {
+      "name": "Operating systems and infrastructure",
+      "items": [
+        "Linux/Debian",
+        "SSH",
+        "Nginx",
+        "systemd",
+        "UFW"
+      ]
+    },
+    {
+      "name": "DevOps and CI/CD",
+      "items": [
+        "Docker",
+        "Git",
+        "GitLab CI",
+        "GitLab Runner",
+        "SonarQube",
+        "Nexus",
+        "HashiCorp Vault"
+      ]
+    },
+    {
+      "name": "Programming and tools",
+      "items": [
+        "Python",
+        "Bash",
+        "Flask",
+        "PostgreSQL",
+        "Playwright"
+      ]
+    },
+    {
+      "name": "Currently learning",
+      "items": [
+        "Prometheus",
+        "Grafana"
+      ]
+    }
+  ],
+  "beyond": [
+    "Chess",
+    "Hiking and time in nature",
+    "Strategy games"
+  ],
+  "goals": [
+    "An internship in DevOps, system administration or infrastructure",
+    "Deeper knowledge of Linux and networking",
+    "Designing and maintaining CI/CD pipelines on my own",
+    "Using containers and monitoring in practice",
+    "The basics of information security and IT audit"
+  ],
+  "long_term": "I want to understand not only single tools but the architecture and security of the whole infrastructure.",
   "intro": "I am Yelubayev Ilyas, a Computer Systems and Software student at KBTU. I am interested in DevOps, Linux and Docker.",
   "hobbies": "I practise DevOps, Linux and Docker in my own pet project.",
   "plans": "My goal is to work as a DevOps engineer.",
@@ -91,10 +165,40 @@
     }
   ],
   "deploy": "deploy",
+  "server": {
+    "name": "Home Linux server",
+    "text": "My home server running Debian.",
+    "features": [
+      "SSH with key-based authentication",
+      "Nginx as a web server and reverse proxy",
+      "Services managed with systemd",
+      "Basic firewall rules with UFW",
+      "Small Python and Bash scripts that check services and collect logs"
+    ],
+    "tools": [
+      "Debian",
+      "SSH",
+      "Nginx",
+      "systemd",
+      "UFW",
+      "Python",
+      "Bash"
+    ]
+  },
+  "schedule": {
+    "name": "University schedule monitoring",
+    "text": "A small experimental Python and Playwright script. It detects changes on a university web page and sends notifications to Telegram.",
+    "tools": [
+      "Python",
+      "Playwright",
+      "Telegram"
+    ]
+  },
   "achievement": "Third place at the Agentic Football Cup, an AI football agents championship (Halyk × AWS), Halyk OIY Tech 2026.",
   "activities": [
-    "devops-api",
-    "Agentic Football Cup"
+    "Member of the KBTU Startup Club",
+    "Agentic Football Cup",
+    "devops-api"
   ],
   "contact": {
     "email": "E-mail",
