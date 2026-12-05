@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Static checks of the generated site in dist/. Python standard library only.
+
+Run from the project root:  python tests/check_site.py
+Exit code 0 means every check passed; otherwise each failure is listed.
+"""
+import json
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+from posixpath import normpath, join, dirname
+
+ROOT = Path(__file__).resolve().parent.parent
+DIST = ROOT / "dist"
+I18N = ROOT / "src" / "i18n"
+SITE_BASE = "/personal-website/"  # path of the live site on GitHub Pages
+LANGUAGES = ("en", "ru", "kk")
+PAGES = ("index.html", "education.html", "projects.html", "contact.html", "privacy.html")
+ALLOWED_EMAIL = "ilyasworkspace50@gmail.com"
+EXTERNAL_ALLOWED = ("https://gitlab.com/", "https://www.linkedin.com/", f"mailto:{ALLOWED_EMAIL}")
+
+# Forbidden data (NFR-04, NFR-05). Patterns look for values, not for the words
+# themselves: the project text may say that a password is kept in Vault.
+FORBIDDEN = {
+    "phone number": r"(?:\+7|\b8)[\s(-]*7\d{2}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}",
+    "student ID": r"(?i)(student\s*id|студенческ\w*\s+(?:билет|номер)|студенттік\s+билет)",
+    "birth date": r"(?i)(date of birth|\bborn\b|дата рождения|туған күн|\b\d{2}\.\d{2}\.(?:19|20)\d{2}\b)",
+    "GPA or grades": r"(?i)(\bGPA\b|\bgrade[sd]?\b|оценк|\bбалл|\bбаға\b|\bA[+-]?\s*\(\d)",
+    "token or key": r"(glpat-[\w-]{10,}|ghp_\w{20,}|github_pat_\w+|AKIA[0-9A-Z]{16}|hvs\.\w{20,}|-----BEGIN [A-Z ]*PRIVATE KEY)",
+    "password value": r"(?i)(password|пароль|құпиясөз\w*)\s*[:=]\s*\S",
+    "private IP": r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b|\b127\.0\.0\.1\b|localhost",
+    "other e-mail": r"[\w.+-]+@[\w-]+\.[\w.]+",
+}
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.lang = None
+        self.title = ""
+        self.description = None
+        self.links = []      # (tag, attribute, value)
+        self.ids = set()
+        self.images_without_alt = 0
+        self.h1 = 0
+        self.text = []
+        self._in_title = False
+        self._skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "html":
+            self.lang = a.get("lang")
+        if tag == "title":
+            self._in_title = True
+        if tag == "meta" and a.get("name") == "description":
+            self.description = a.get("content")
+        if tag == "h1":
+            self.h1 += 1
+        if tag == "img" and "alt" not in a:
+            self.images_without_alt += 1
+        if "id" in a:
+            self.ids.add(a["id"])
+        for attribute in ("href", "src"):
+            if a.get(attribute):
+                self.links.append((tag, attribute, a[attribute]))
+        if tag in ("script", "style"):
+            self._skip += 1
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+        if tag in ("script", "style"):
+            self._skip -= 1
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        if not self._skip:
+            self.text.append(data)
+
+
+def flatten(value, prefix=""):
+    if isinstance(value, dict):
+        items = value.items()
+    elif isinstance(value, list):
+        items = enumerate(value)
+    else:
+        return {prefix}
+    keys = set()
+    for key, child in items:
+        keys |= flatten(child, f"{prefix}.{key}" if prefix else str(key))
+    return keys
+
+
+def site_url(path):
+    """URL path of a dist/ file on the live site."""
+    return SITE_BASE + path.relative_to(DIST).as_posix()
+
+
+def resolve(page_path, link):
+    """Map a local link to a file in dist/, or return an error text."""
+    parts = urlsplit(link)
+    url_path = unquote(parts.path)
+    if not url_path:
+        return page_path, parts.fragment
+    if url_path.startswith("/"):
+        if not url_path.startswith(SITE_BASE):
+            return f"absolute path outside {SITE_BASE}", None
+        target = url_path
+    else:
+        target = normpath(join(dirname(site_url(page_path)), url_path))
+        if not (target + "/").startswith(SITE_BASE):
+            return f"leaves {SITE_BASE}", None
+    relative = target[len(SITE_BASE):] if target != SITE_BASE.rstrip("/") else ""
+    file = DIST / relative
+    if file.is_dir() or url_path.endswith("/"):
+        file = file / "index.html"
+    if not file.is_file():
+        return f"missing file dist/{file.relative_to(DIST).as_posix()}", None
+    return file, parts.fragment
+
+
+def check():
+    errors = []
+    pages = {}
+    for path in sorted(DIST.rglob("*.html")):
+        page = Page()
+        page.feed(path.read_text(encoding="utf-8"))
+        pages[path] = page
+
+    expected = {DIST / "index.html", DIST / "404.html"} | {DIST / l / p for l in LANGUAGES for p in PAGES}
+    for missing in sorted(expected - set(pages)):
+        errors.append(f"missing page {missing.relative_to(DIST)}")
+
+    for path, page in pages.items():
+        name = path.relative_to(DIST).as_posix()
+        folder = path.parent.name if path.parent != DIST else "en"
+        if page.lang != folder:
+            errors.append(f"{name}: html lang is {page.lang!r}, expected {folder!r}")
+        if not page.title.strip():
+            errors.append(f"{name}: empty <title>")
+        if not (page.description or "").strip():
+            errors.append(f"{name}: no meta description")
+        if page.h1 != 1:
+            errors.append(f"{name}: {page.h1} <h1> elements, expected 1")
+        if page.images_without_alt:
+            errors.append(f"{name}: {page.images_without_alt} image(s) without alt")
+        if "main" not in page.ids or ("#main", "href") not in [(v, a) for _, a, v in page.links]:
+            errors.append(f"{name}: skip link to #main missing")
+        for tag, attribute, value in page.links:
+            if value.startswith(("http:", "https:", "mailto:", "data:")):
+                if value.startswith("http:"):
+                    errors.append(f"{name}: insecure link {value}")
+                elif not value.startswith(EXTERNAL_ALLOWED) and not value.startswith("data:"):
+                    errors.append(f"{name}: unexpected external link {value}")
+                continue
+            target, fragment = resolve(path, value)
+            if isinstance(target, str):
+                errors.append(f"{name}: <{tag} {attribute}={value!r}> {target}")
+            elif fragment and fragment not in pages.get(target, page).ids:
+                errors.append(f"{name}: anchor #{fragment} not found for {value!r}")
+
+    for path in sorted(DIST.rglob("*")):
+        if path.suffix not in (".html", ".css", ".js", ".json"):
+            continue
+        name = path.relative_to(DIST).as_posix()
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r"\$\{?[A-Za-z_]\w*\}?", text):
+            if path.suffix == ".html" or "$" in match.group():
+                if not (path.suffix == ".js" and match.group() == "$"):
+                    errors.append(f"{name}: template placeholder {match.group()}")
+        visible = " ".join(pages[path].text) if path in pages else text
+        for label, pattern in FORBIDDEN.items():
+            for match in re.finditer(pattern, visible if path.suffix == ".html" else text):
+                if label == "other e-mail" and match.group() == ALLOWED_EMAIL:
+                    continue
+                errors.append(f"{name}: possible {label}: {match.group()!r}")
+        if "�" in text:
+            errors.append(f"{name}: replacement character (broken UTF-8)")
+
+    keys = {lang: flatten(json.loads((I18N / f"{lang}.json").read_text(encoding="utf-8"))) for lang in LANGUAGES}
+    every = set().union(*keys.values())
+    for lang in LANGUAGES:
+        for key in sorted(every - keys[lang]):
+            errors.append(f"i18n/{lang}.json: missing key {key}")
+    return errors, len(pages)
+
+
+if __name__ == "__main__":
+    problems, count = check()
+    for problem in problems:
+        print("FAIL", problem)
+    print(f"{count} pages checked, {len(problems)} problem(s)")
+    sys.exit(1 if problems else 0)
