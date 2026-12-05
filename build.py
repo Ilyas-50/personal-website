@@ -21,7 +21,9 @@ PAGES = {"home": "index.html", "education": "education.html", "projects": "proje
 BEYOND_ICONS = ("chess", "mountains", "map")
 
 # Page-specific scripts after motion.js (all are progressive enhancement)
-PAGE_SCRIPTS = {"contact": ("form.js",)}
+PAGE_SCRIPTS = {"contact": ("form.js",), "home": ("terminal.js",)}
+# Commands of the Home terminal, in the order of the help list and the chips
+TERMINAL_COMMANDS = ("help", "whoami", "about", "skills", "projects", "contact", "goals", "lang", "clear")
 
 # Path of the live site on GitHub Pages. Only 404.html uses it: GitHub serves that
 # page at any depth, so its links cannot be relative.
@@ -162,6 +164,35 @@ def page_values(text):
     return values
 
 
+def terminal_data(lang, text, data):
+    """Answers of the Home terminal, taken only from the language file (CHG-02).
+
+    Returned as JSON for <script type="application/json">; "</" is escaped so the
+    text cannot end the script element."""
+    term = text["terminal"]
+    missing = [name for name in TERMINAL_COMMANDS if name not in term["help"]]
+    if missing:
+        raise BuildError(f"{lang}.json: terminal.help lacks {missing}")
+    answers = {
+        "prompt": term["prompt"], "notFound": term["not_found"], "langUsage": term["lang_usage"],
+        "opening": term["opening"], "current": lang,
+        "help": [term["help_title"]] + [[name, term["help"][name]] for name in TERMINAL_COMMANDS],
+        "whoami": [text["name"], text["role"], text["location"]],
+        "about": [text["about"]] + [f"• {item}" for item in text["interests"]],
+        "skills": [f'{group["name"]}: {", ".join(group["items"])}' for group in text["skill_groups"]],
+        "projects": [{"text": text["project_name"], "href": "projects.html#project-heading"},
+                     {"text": text["server"]["name"], "href": "projects.html#server-heading"},
+                     {"text": text["schedule"]["name"], "href": "projects.html#schedule-heading"}],
+        "contact": [{"text": f'{text["contact"]["email"]}: {EMAIL}', "href": f"mailto:{EMAIL}"},
+                    {"text": f'{text["contact"]["gitlab"]}: {GITLAB}', "href": f"https://{GITLAB}"},
+                    {"text": f'{text["contact"]["linkedin"]}: {LINKEDIN}', "href": f"https://{LINKEDIN}"}],
+        "goals": [f"• {goal}" for goal in text["goals"]] + [f'{text["ui"]["long_term"]}: {text["long_term"]}'],
+        "languages": {code: {"name": data[code]["language"]["name"], "href": f"../{code}/index.html"}
+                      for code in LANGUAGES},
+    }
+    return json.dumps(answers, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
 def build_page(lang, page, text, data):
     values = page_values(text)
     filename = PAGES[page]
@@ -176,6 +207,12 @@ def build_page(lang, page, text, data):
             code, filename, ' aria-current="true"' if code == lang else "",
             escape(data[code]["language"]["code"]), escape(data[code]["language"]["name"]))
         for code in SWITCH_ORDER)
+    if page == "home":
+        values["terminal_json"] = terminal_data(lang, text, data)
+        values["terminal_chip_items"] = "\n".join(
+            f'            <li><button class="chip-button" type="button" data-command="{name}">{name}</button></li>'
+            for name in TERMINAL_COMMANDS if name != "lang")
+        values["terminal"] = render("terminal.html", values).rstrip()
     values["content"] = render(f"{page}.html", values).rstrip()
     values["scripts"] = "".join(f'  <script src="../assets/{name}" defer></script>\n'
                                 for name in ("motion.js",) + PAGE_SCRIPTS.get(page, ()))

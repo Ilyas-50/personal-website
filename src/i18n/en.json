@@ -103,6 +103,28 @@
     "The basics of information security and IT audit"
   ],
   "long_term": "I want to understand not only single tools but the architecture and security of the whole infrastructure.",
+  "terminal": {
+    "title": "visitor@ilyas: ~",
+    "prompt": "visitor@ilyas:~$",
+    "label": "Terminal command",
+    "greeting": "Welcome! Type help and press Enter, or tap a command below.",
+    "chips_label": "Commands",
+    "help_title": "Available commands:",
+    "not_found": "command not found: {cmd}. Type help.",
+    "lang_usage": "Usage: lang kk | ru | en",
+    "opening": "Opening: {name}",
+    "help": {
+      "help": "show this list",
+      "whoami": "who I am",
+      "about": "about me",
+      "skills": "skills by group",
+      "projects": "my projects",
+      "contact": "how to reach me",
+      "goals": "my goals",
+      "lang": "switch language: lang kk | ru | en",
+      "clear": "clear the screen"
+    }
+  },
   "university": "Kazakh-British Technical University (KBTU), School of Information Technology and Engineering. Computer Systems and Software, 2024–2028 (expected).",
   "school": "Gymnasium No. 144, Almaty",
   "subjects": [

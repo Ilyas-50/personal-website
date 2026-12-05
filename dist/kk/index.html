@@ -77,10 +77,48 @@
     <circle class="net-node" cx="580" cy="150" r="3.5" style="animation-delay:-0.3s"/>
   </g>
 </svg>
-      <div class="wrap">
-        <h1>Елубаев Ильяс</h1>
-        <p class="role">ҚБТУ 3-курс студенті · DevOps және инфрақұрылым</p>
-        <p class="location">Алматы, Қазақстан</p>
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <h1>Елубаев Ильяс</h1>
+          <p class="role">ҚБТУ 3-курс студенті · DevOps және инфрақұрылым</p>
+          <p class="location">Алматы, Қазақстан</p>
+        </div>
+        <div class="hero-terminal">
+        <div class="terminal" data-terminal>
+          <div class="terminal-bar" aria-hidden="true">
+            <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+            <span class="terminal-title">visitor@ilyas: ~</span>
+          </div>
+          <div class="terminal-body">
+            <p class="terminal-greeting" hidden>Қош келдіңіз! help деп жазып, Enter басыңыз немесе төмендегі команданы таңдаңыз.</p>
+            <div class="terminal-output" role="log" aria-live="polite">
+              <p class="terminal-line"><span class="terminal-prompt">visitor@ilyas:~$</span> whoami</p>
+              <p>Елубаев Ильяс</p>
+              <p>ҚБТУ 3-курс студенті · DevOps және инфрақұрылым</p>
+              <p>Алматы, Қазақстан</p>
+            </div>
+            <form class="terminal-form" hidden>
+              <label class="visually-hidden" for="terminal-input">Терминал командасы</label>
+              <span class="terminal-prompt" aria-hidden="true">visitor@ilyas:~$</span>
+              <input id="terminal-input" name="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+            </form>
+          </div>
+        </div>
+        <div class="terminal-chips" hidden>
+          <p class="terminal-chips-label" id="terminal-chips-label">Командалар</p>
+          <ul aria-labelledby="terminal-chips-label">
+            <li><button class="chip-button" type="button" data-command="help">help</button></li>
+            <li><button class="chip-button" type="button" data-command="whoami">whoami</button></li>
+            <li><button class="chip-button" type="button" data-command="about">about</button></li>
+            <li><button class="chip-button" type="button" data-command="skills">skills</button></li>
+            <li><button class="chip-button" type="button" data-command="projects">projects</button></li>
+            <li><button class="chip-button" type="button" data-command="contact">contact</button></li>
+            <li><button class="chip-button" type="button" data-command="goals">goals</button></li>
+            <li><button class="chip-button" type="button" data-command="clear">clear</button></li>
+          </ul>
+        </div>
+        <script type="application/json" id="terminal-data">{"prompt":"visitor@ilyas:~$","notFound":"команда табылмады: {cmd}. help деп жазыңыз.","langUsage":"Қолданылуы: lang kk | ru | en","opening":"Ашылуда: {name}","current":"kk","help":["Қолжетімді командалар:",["help","осы тізімді көрсету"],["whoami","мен кіммін"],["about","мен туралы"],["skills","топтар бойынша дағдылар"],["projects","менің жобаларым"],["contact","менімен байланысу"],["goals","мақсаттарым"],["lang","тілді ауыстыру: lang kk | ru | en"],["clear","экранды тазалау"]],"whoami":["Елубаев Ильяс","ҚБТУ 3-курс студенті · DevOps және инфрақұрылым","Алматы, Қазақстан"],"about":["Мен Алматыдағы Қазақстан-Британ техникалық университетінің (ҚБТУ) 3-курс студентімін, «Есептеу техникасы және бағдарламалық қамтамасыз ету» бағдарламасы (2024–2028, бітіру жоспары). DevOps, инфрақұрылым және ақпараттық қауіпсіздік бағытында дамып келемін. Тәжірибе арқылы жақсы үйренемін, сондықтан университеттегі оқуымды өз жобаларыммен толықтырамын.","• Linux және жүйелік әкімшілендіру","• DevOps және автоматтандыру: CI/CD, Docker, GitLab","• Мониторинг және инфрақұрылым","• Ақпараттық қауіпсіздік, IT-аудит және тәуекелдерді басқару (тәжірибе емес, қызығушылық)"],"skills":["Операциялық жүйелер және инфрақұрылым: Linux/Debian, SSH, Nginx, systemd, UFW","DevOps және CI/CD: Docker, Git, GitLab CI, GitLab Runner, SonarQube, Nexus, HashiCorp Vault","Бағдарламалау және құралдар: Python, Bash, Flask, PostgreSQL, Playwright","Қазір үйреніп жүрмін: Prometheus, Grafana"],"projects":[{"text":"devops-api","href":"projects.html#project-heading"},{"text":"Үй Linux-сервері","href":"projects.html#server-heading"},{"text":"Университет кестесін бақылау","href":"projects.html#schedule-heading"}],"contact":[{"text":"Эл. пошта: ilyasworkspace50@gmail.com","href":"mailto:ilyasworkspace50@gmail.com"},{"text":"GitLab: gitlab.com/ilyasworkspace50","href":"https://gitlab.com/ilyasworkspace50"},{"text":"LinkedIn: www.linkedin.com/in/yelubayev-ilyas","href":"https://www.linkedin.com/in/yelubayev-ilyas"}],"goals":["• DevOps, жүйелік әкімшілендіру немесе инфрақұрылым саласында тағылымдамадан өту","• Linux пен желілерді тереңірек меңгеру","• CI/CD пайплайндарын өз бетімше жобалау және қолдау","• Контейнерлер мен мониторингті тәжірибеде қолдану","• Ақпараттық қауіпсіздік пен IT-аудит негіздерін үйрену","Ұзақ мерзімде: Жеке құралдарды ғана емес, бүкіл инфрақұрылымның архитектурасы мен қауіпсіздігін түсінгім келеді."],"languages":{"en":{"name":"English","href":"../en/index.html"},"ru":{"name":"Русский","href":"../ru/index.html"},"kk":{"name":"Қазақша","href":"../kk/index.html"}}}</script>
+        </div>
       </div>
     </div>
     <div class="wrap content">
@@ -202,5 +240,6 @@
     </div>
   </footer>
   <script src="../assets/motion.js" defer></script>
+  <script src="../assets/terminal.js" defer></script>
 </body>
 </html>

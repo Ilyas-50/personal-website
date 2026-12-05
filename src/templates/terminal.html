@@ -1,0 +1,27 @@
+        <div class="terminal" data-terminal>
+          <div class="terminal-bar" aria-hidden="true">
+            <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+            <span class="terminal-title">$terminal_title</span>
+          </div>
+          <div class="terminal-body">
+            <p class="terminal-greeting" hidden>$terminal_greeting</p>
+            <div class="terminal-output" role="log" aria-live="polite">
+              <p class="terminal-line"><span class="terminal-prompt">$terminal_prompt</span> whoami</p>
+              <p>$name</p>
+              <p>$role</p>
+              <p>$location</p>
+            </div>
+            <form class="terminal-form" hidden>
+              <label class="visually-hidden" for="terminal-input">$terminal_label</label>
+              <span class="terminal-prompt" aria-hidden="true">$terminal_prompt</span>
+              <input id="terminal-input" name="command" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+            </form>
+          </div>
+        </div>
+        <div class="terminal-chips" hidden>
+          <p class="terminal-chips-label" id="terminal-chips-label">$terminal_chips_label</p>
+          <ul aria-labelledby="terminal-chips-label">
+$terminal_chip_items
+          </ul>
+        </div>
+        <script type="application/json" id="terminal-data">$terminal_json</script>
