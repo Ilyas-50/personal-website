@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title</title>
+  <meta name="description" content="$description">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">$ui_skip</a>
+  <header class="site-header">
+    <a class="site-name" href="index.html">$name</a>
+    <nav class="language" aria-label="$ui_language_label">
+      <ul>
+$language_links
+      </ul>
+    </nav>
+    <nav class="main-nav" aria-label="$ui_nav_label">
+      <ul>
+$nav_links
+      </ul>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+$content
+  </main>
+  <footer class="site-footer">
+    <ul class="link-list">
+      <li><a href="privacy.html">$nav_privacy</a></li>
+      <li><a href="contact.html">$nav_contact</a></li>
+    </ul>
+  </footer>
+$scripts</body>
+</html>

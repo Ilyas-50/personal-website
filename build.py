@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Generate the static site in dist/ from src/. Standard library only."""
+import json
+import shutil
+import sys
+from html import escape
+from pathlib import Path
+from string import Template
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+DIST = ROOT / "dist"
+
+LANGUAGES = ("en", "ru", "kk")
+SWITCH = (("kk", "KZ"), ("ru", "RU"), ("en", "EN"))
+PAGES = {"home": "index.html", "education": "education.html", "projects": "projects.html",
+         "contact": "contact.html", "privacy": "privacy.html"}
+
+# Public, language-independent facts
+EMAIL = "ilyasworkspace50@gmail.com"
+GITLAB = "gitlab.com/ilyasworkspace50"
+LINKEDIN = "www.linkedin.com/in/yelubayev-ilyas"
+REPOSITORY = "gitlab.com/ilyasworkspace50/cicd-pet-project"
+
+
+class BuildError(Exception):
+    pass
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+
+
+def flatten(value, prefix=""):
+    """Turn nested dicts and lists into {"nav.home": "Home", "subjects.0": ...}."""
+    if isinstance(value, dict):
+        items = value.items()
+    elif isinstance(value, list):
+        items = enumerate(value)
+    else:
+        return {prefix: value}
+    result = {}
+    for key, child in items:
+        result.update(flatten(child, f"{prefix}.{key}" if prefix else str(key)))
+    return result
+
+
+def load_translations():
+    """Load all languages; fail if any key is missing or any text is empty."""
+    data = {lang: json.loads(read(SRC / "i18n" / f"{lang}.json")) for lang in LANGUAGES}
+    flat = {lang: flatten(data[lang]) for lang in LANGUAGES}
+    every_key = set().union(*flat.values())
+    problems = []
+    for lang in LANGUAGES:
+        problems += [f"{lang}.json: missing key '{key}'" for key in sorted(every_key - set(flat[lang]))]
+        problems += [f"{lang}.json: empty or non-text value '{key}'" for key, value in flat[lang].items()
+                     if not isinstance(value, str) or not value.strip()]
+    if problems:
+        raise BuildError("\n".join(problems))
+    return data
+
+
+def render(template_name, values):
+    template = Template(read(SRC / "templates" / template_name))
+    try:
+        return template.substitute(values)
+    except KeyError as error:
+        raise BuildError(f"{template_name}: no value or translation for ${error.args[0]}") from error
+
+
+def page_values(text):
+    """Escaped template values: "nav.home" becomes $nav_home."""
+    values = {key.replace(".", "_"): escape(value) for key, value in flatten(text).items()}
+    values.update(email=EMAIL, repo_url=f"https://{REPOSITORY}", repo_text=REPOSITORY)
+    values["subject_items"] = "\n".join(f"        <li>{escape(item)}</li>" for item in text["subjects"])
+    links = ((f"mailto:{EMAIL}", values["contact_email"], EMAIL),
+             (f"https://{GITLAB}", values["contact_gitlab"], GITLAB),
+             (f"https://{LINKEDIN}", values["contact_linkedin"], LINKEDIN))
+    items = "\n".join(f'        <li><a href="{url}">{label}: <span>{shown}</span></a></li>'
+                      for url, label, shown in links)
+    values["contact_links"] = f'      <ul class="link-list contacts">\n{items}\n      </ul>'
+    return values
+
+
+def build_page(lang, page, text):
+    values = page_values(text)
+    filename = PAGES[page]
+    values["lang"] = lang
+    values["title"] = f"{values['name']}: {values['nav_' + page]}"
+    values["nav_links"] = "\n".join(
+        '        <li><a href="{}"{}>{}</a></li>'.format(
+            target, ' aria-current="page"' if key == page else "", values["nav_" + key])
+        for key, target in PAGES.items())
+    values["language_links"] = "\n".join(
+        '        <li><a href="../{0}/{1}" lang="{0}" hreflang="{0}"{2}>{3}</a></li>'.format(
+            code, filename, ' aria-current="true"' if code == lang else "", label)
+        for code, label in SWITCH)
+    values["content"] = render(f"{page}.html", values).rstrip()
+    values["scripts"] = '  <script src="../assets/form.js" defer></script>\n' if page == "contact" else ""
+    write(DIST / lang / filename, render("layout.html", values))
+
+
+def build_standalone(data):
+    """Root language selector and trilingual 404 page."""
+    en = data["en"]
+    shared = {"description": escape(en["description"]), "skip": escape(en["ui"]["skip"])}
+
+    selector = "\n".join(
+        f'    <p lang="{code}"><a class="action" href="{code}/index.html" hreflang="{code}">'
+        f'{label}: {escape(data[code]["ui"]["choose_language"])}</a></p>'
+        for code, label in SWITCH)
+    write(DIST / "index.html", render("standalone.html", dict(
+        shared, root="", title=escape(en["name"]), heading=escape(en["name"]), content=selector)))
+
+    # 404.html is served at any depth, so its links start at the site root.
+    blocks = "\n".join(
+        f'    <section class="card" lang="{code}">\n'
+        f'      <h2>{escape(data[code]["not_found"]["title"])}</h2>\n'
+        f'      <p><a class="action" href="/{code}/index.html">{escape(data[code]["not_found"]["home"])}</a></p>\n'
+        f'    </section>'
+        for code, _ in SWITCH)
+    write(DIST / "404.html", render("standalone.html", dict(
+        shared, root="/", title=f'404: {escape(en["not_found"]["title"])}', heading="404", content=blocks)))
+
+
+def build():
+    data = load_translations()  # check before touching dist/
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    for lang in LANGUAGES:
+        for page in PAGES:
+            build_page(lang, page, data[lang])
+    build_standalone(data)
+    shutil.copytree(SRC / "assets", DIST / "assets")
+    write(DIST / "vercel.json", json.dumps({"cleanUrls": False, "trailingSlash": True}, indent=2) + "\n")
+    print(f"Built {len(LANGUAGES) * len(PAGES)} pages, index.html and 404.html in {DIST}")
+
+
+if __name__ == "__main__":
+    try:
+        build()
+    except (BuildError, OSError, ValueError) as error:
+        sys.exit(f"Build failed:\n{error}")
