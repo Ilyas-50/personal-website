@@ -135,23 +135,32 @@ def build_standalone(data):
     """Root language selector and trilingual 404 page."""
     en = data["en"]
     shared = {"description": escape(en["description"]), "skip": escape(en["ui"]["skip"])}
-
-    selector = "\n".join(
-        f'    <p lang="{code}"><a class="action" href="{code}/index.html" hreflang="{code}">'
-        f'{escape(data[code]["language"]["name"])}</a></p>'
+    choose = " · ".join(f'<span lang="{code}">{escape(data[code]["ui"]["choose_language"])}</span>'
+                        for code in SWITCH_ORDER)
+    tiles = "\n".join(
+        f'        <li><a href="{code}/index.html" lang="{code}" hreflang="{code}">'
+        f'<span class="tile-name">{escape(data[code]["language"]["name"])}'
+        f'<span class="tile-code">{escape(data[code]["language"]["code"])}</span></span>'
+        f'<span class="tile-role">{escape(data[code]["role"])}</span></a></li>'
         for code in SWITCH_ORDER)
+    selector = (f'      <p class="eyebrow">{choose}</p>\n'
+                f'      <h1>{escape(en["name"])}</h1>\n'
+                f'      <p class="alt-name" lang="kk">{escape(data["kk"]["name"])}</p>\n'
+                f'      <ul class="tiles">\n{tiles}\n      </ul>')
     write(DIST / "index.html", render("standalone.html", dict(
-        shared, root="", title=escape(en["name"]), heading=escape(en["name"]), content=selector)))
+        shared, root="", title=escape(en["name"]), content=selector)))
 
     # 404.html is served at any depth, so its links start at the site root.
     blocks = "\n".join(
-        f'    <section class="card" lang="{code}">\n'
-        f'      <h2>{escape(data[code]["not_found"]["title"])}</h2>\n'
-        f'      <p><a class="action" href="/{code}/index.html">{escape(data[code]["not_found"]["home"])}</a></p>\n'
-        f'    </section>'
+        f'      <section lang="{code}">\n'
+        f'        <h2>{escape(data[code]["not_found"]["title"])}</h2>\n'
+        f'        <p><a class="button button-light" href="/{code}/index.html">'
+        f'{escape(data[code]["not_found"]["home"])}</a></p>\n'
+        f'      </section>'
         for code in SWITCH_ORDER)
+    content = f'      <h1 class="error-code">404</h1>\n{blocks}'
     write(DIST / "404.html", render("standalone.html", dict(
-        shared, root="/", title=f'404: {escape(en["not_found"]["title"])}', heading="404", content=blocks)))
+        shared, root="/", title=f'404: {escape(en["not_found"]["title"])}', content=content)))
 
 
 def build():
