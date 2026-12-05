@@ -37,6 +37,9 @@ body {
   line-height: 1.6;
   overflow-wrap: break-word;
 }
+/* Footer stays at the bottom of short pages */
+body:not(.landing-page) { display: flex; flex-direction: column; min-height: 100vh; }
+body:not(.landing-page) > main { flex: 1 0 auto; }
 
 h1, h2, h3 { margin: 0 0 0.75rem; line-height: 1.25; }
 h1 { font-size: 1.75rem; letter-spacing: -0.01em; }
@@ -142,6 +145,7 @@ main:focus { outline: none; }
 }
 .band h1 { margin: 0; color: #ffffff; }
 .hero { padding: 2.5rem 0; }
+.hero h1 { margin-bottom: 0.75rem; }
 .lead { max-width: 44rem; font-size: 1.0625rem; }
 
 /* Content */
