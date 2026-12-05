@@ -620,6 +620,9 @@ textarea { resize: vertical; }
 .motion .reveal:not(.is-visible) { opacity: 0; transform: translateY(18px); }
 .motion .chips li { transition: opacity 0.35s ease, transform 0.35s ease; transition-delay: calc(var(--i, 0) * 45ms + 150ms); }
 .motion .reveal:not(.is-visible) .chips li { opacity: 0; transform: translateY(6px); }
+@media print {
+  .motion .reveal, .motion .reveal .chips li { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
 
 /* Typed text: an invisible full copy keeps the space, the typed copy sits on top */
 .type-stack { display: inline-grid; }

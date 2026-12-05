@@ -68,4 +68,29 @@
     });
   }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
   Array.prototype.forEach.call(targets, function (target) { observer.observe(target); });
+
+  // A jump (End key, a link to an anchor, find in page) can pass cards without them ever
+  // intersecting; reveal everything above the bottom of the viewport as well (D-14).
+  var pending = false;
+  function revealPassed() {
+    pending = false;
+    Array.prototype.forEach.call(targets, function (target) {
+      if (!target.classList.contains("is-visible") && target.getBoundingClientRect().top < window.innerHeight) {
+        target.classList.add("is-visible");
+        observer.unobserve(target);
+      }
+    });
+  }
+  function schedule() {
+    if (!pending) {
+      pending = true;
+      window.requestAnimationFrame(revealPassed);
+    }
+  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("hashchange", schedule);
+  window.addEventListener("beforeprint", function () {
+    Array.prototype.forEach.call(targets, function (target) { target.classList.add("is-visible"); });
+  });
+  schedule();
 }());
