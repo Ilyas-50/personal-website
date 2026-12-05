@@ -176,7 +176,6 @@ def build():
             build_page(lang, page, data[lang], data)
     build_standalone(data)
     shutil.copytree(SRC / "assets", DIST / "assets")
-    write(DIST / "vercel.json", json.dumps({"cleanUrls": False, "trailingSlash": True}, indent=2) + "\n")
     print(f"Built {len(LANGUAGES) * len(PAGES)} pages, index.html and 404.html in {DIST}")
 
 
