@@ -71,7 +71,7 @@
   ],
   "project_name": "devops-api",
   "project": "A learning project with a small REST API (Python, Flask, PostgreSQL). The focus is the path of code from commit to a Docker image in a private registry. It runs locally on my laptop (WSL2).",
-  "pipeline": "GitLab CI with my own runner: lint, test, SonarQube quality gate, build, publish to Nexus. The database password is kept in HashiCorp Vault. A deployment stage is planned, not yet built.",
+  "pipeline": "GitLab CI with my own GitLab Runner: lint, test, SonarQube quality gate, build, publish to Nexus. The database password is kept in HashiCorp Vault. A deployment stage is planned, not yet built.",
   "stages": [
     {
       "name": "lint"

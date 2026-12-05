@@ -71,7 +71,7 @@
   ],
   "project_name": "devops-api",
   "project": "Учебный проект с небольшим REST API (Python, Flask, PostgreSQL). Главное в нём — путь кода от коммита до Docker-образа в приватном registry. Работает локально на моём ноутбуке (WSL2).",
-  "pipeline": "GitLab CI с собственным раннером: линтер, тесты, Quality Gate в SonarQube, сборка, публикация в Nexus. Пароль базы данных хранится в HashiCorp Vault. Стадия деплоя запланирована, но ещё не сделана.",
+  "pipeline": "GitLab CI с собственным GitLab Runner: линтер, тесты, Quality Gate в SonarQube, сборка, публикация в Nexus. Пароль базы данных хранится в HashiCorp Vault. Стадия деплоя запланирована, но ещё не сделана.",
   "stages": [
     {
       "name": "линтер"
