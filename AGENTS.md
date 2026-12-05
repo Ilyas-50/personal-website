@@ -1,0 +1,55 @@
+# Instructions for coding agents
+
+## Scope
+
+Static trilingual personal website: root language selector, `/en/`, `/ru/`, `/kk/` with
+`index`, `education`, `projects`, `contact`, `privacy`, and `404.html`. Hosting: Vercel (static).
+
+Out of scope: login, accounts, database, CMS, server-side forms, comments, blog, analytics,
+advertising, third-party libraries, fonts, icons or images.
+
+## Sources of truth (local, not in Git; never edit)
+
+- `docs/Requirements_Baseline.docx`: requirements and acceptance criteria
+- `docs/Content_Privacy_Ethics.docx`: the only allowed content
+- `docs/Design_UML.docx`, `design/*.mmd`: architecture
+
+## Commands
+
+- Build: `python build.py`
+- Preview: `python -m http.server 8000 --directory dist`
+
+## Conventions
+
+- Python standard library only; UTF-8 and LF line endings.
+- Never edit `dist/` by hand. Rebuild and commit it with the source change.
+- All visible text goes in `src/i18n/*.json`, with identical keys in all three languages.
+- One CSS file. JavaScript only for the contact form; core content works without it.
+- Relative links, except in `404.html`.
+- Small commits with a clear message.
+
+## Content and privacy rules
+
+- Use only facts from the content document. No placeholders or invented claims.
+- Never state that the devops-api pipeline deploys anything: deployment is planned, not built.
+- Never publish date of birth, student ID, grades, GPA, home address, phone number,
+  photographs, scholarship information, other people's names, passwords, tokens or keys.
+
+## Acceptance criteria
+
+- AC-01 Selecting another language opens the same page in that language.
+- AC-02 Text, title and meta description are in the page language; Kazakh letters display.
+- AC-03 Home shows name, interests and the DevOps engineer goal.
+- AC-04 Any section opens within 2 clicks.
+- AC-05 Education lists KBTU, major, 2024–2028, Gymnasium No. 144 and completed subjects.
+- AC-06 No grades or documents on Education.
+- AC-07 Projects shows purpose, five stages, GitLab CI, Nexus, SonarQube, Vault, repository link.
+- AC-08 No secret, token, internal IP or hostname in project text or images.
+- AC-09 Submitting an empty form shows a message in the page language; no e-mail opens.
+- AC-10 Valid input opens the mail client with the text pre-filled.
+- AC-11 No horizontal scrolling or clipped text at 360 px (NFR-01 also requires 320 px).
+- AC-12 Every control is reachable by keyboard with visible focus.
+- AC-13 The footer privacy link opens the statement in the same language.
+- AC-14 `http://` redirects to `https://` without warnings on the live site.
+- AC-15 A changed language-file string appears on the live site after build and deployment.
+- AC-16 A mistyped URL shows the trilingual 404 page with links to the home pages.
