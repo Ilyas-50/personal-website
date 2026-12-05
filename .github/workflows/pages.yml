@@ -1,5 +1,5 @@
-# Publishes the committed dist/ folder to GitHub Pages. No build step runs here:
-# build.py is run locally and dist/ is committed with the source change.
+# Publishes the committed dist/ folder to GitHub Pages. build.py is run locally and
+# dist/ is committed with the source change; CI only verifies it before publishing.
 name: Deploy to GitHub Pages
 
 on:
@@ -17,7 +17,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: dist/ matches the sources
+        run: |
+          python3 build.py
+          git status --porcelain -- dist
+          test -z "$(git status --porcelain -- dist)"
+      - name: Site checks
+        run: python3 tests/check_site.py
+
   deploy:
+    needs: check
     runs-on: ubuntu-latest
     environment:
       name: github-pages

@@ -47,7 +47,8 @@ Live site: <https://ilyas-50.github.io/personal-website/>
 1. Run `python build.py` and `python tests/check_site.py`.
 2. Commit the source and `dist/` together.
 3. Push to `main`. The workflow `.github/workflows/pages.yml` publishes `dist/` as it is;
-   it runs no build step. Progress is shown under Actions on GitHub.
+   after a check job has confirmed
+   that a fresh build equals `dist/` and `tests/check_site.py` passes. Progress is shown under Actions on GitHub.
 
 The site path `/personal-website/` is set as `SITE_BASE` in `build.py` and in
 `tests/check_site.py`; change both if the repository is renamed.
