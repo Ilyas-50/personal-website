@@ -1,0 +1,20 @@
+sequenceDiagram
+  actor V as Visitor
+  participant B as Browser
+  participant H as Vercel hosting
+  participant F as form.js
+  participant M as E-mail app
+  V->>B: Open /en/contact.html
+  B->>H: GET over HTTPS
+  H-->>B: HTML, CSS, JavaScript
+  V->>B: Select KZ
+  B->>H: GET /kk/contact.html
+  H-->>B: Same page in Kazakh
+  V->>B: Submit the form
+  B->>F: validate(name, message)
+  alt input is invalid
+    F-->>V: Message in the page language
+  else input is valid
+    F->>M: Open mailto link with the text
+    V->>M: Send the e-mail
+  end

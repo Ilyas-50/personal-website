@@ -1,0 +1,10 @@
+# Reports and evidence: not published until the author decides
+docs/
+
+__pycache__/
+*.pyc
+.vercel/
+.env
+.DS_Store
+Thumbs.db
+~$*

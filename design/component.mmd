@@ -1,0 +1,21 @@
+flowchart TB
+  subgraph Source["Repository (source)"]
+    I["i18n: en.json, ru.json, kk.json"]
+    TP["templates: layout and pages"]
+    AS["assets: style.css, form.js"]
+    B["build.py"]
+  end
+  subgraph Dist["dist/ (generated static files)"]
+    L["index.html: language selector"]
+    P["en/, ru/, kk/: 5 pages each"]
+    E["404.html, assets/, vercel.json"]
+  end
+  I --> B
+  TP --> B
+  AS --> B
+  B --> L
+  B --> P
+  B --> E
+  Dist -- "Git push or Vercel CLI" --> H["Vercel hosting"]
+  Br["Visitor's browser"] -- HTTPS --> H
+  Br -- "mailto link" --> M["Visitor's e-mail app"]
