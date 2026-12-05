@@ -3,7 +3,8 @@
 ## Scope
 
 Static trilingual personal website: root language selector, `/en/`, `/ru/`, `/kk/` with
-`index`, `education`, `projects`, `contact`, `privacy`, and `404.html`. Hosting: Vercel (static).
+`index`, `education`, `projects`, `contact`, `privacy`, and `404.html`. Hosting: GitHub Pages at
+<https://ilyas-50.github.io/personal-website/>; pushing to `main` publishes the committed `dist/`.
 
 Out of scope: login, accounts, database, CMS, server-side forms, comments, blog, analytics,
 advertising, third-party libraries, fonts, icons or images.
@@ -17,7 +18,9 @@ advertising, third-party libraries, fonts, icons or images.
 ## Commands
 
 - Build: `python build.py`
+- Test: `python tests/check_site.py` (must pass before every commit that changes `dist/`)
 - Preview: `python -m http.server 8000 --directory dist`
+- Deploy: push to `main` (the author pushes; agents do not)
 
 ## Conventions
 
@@ -25,7 +28,7 @@ advertising, third-party libraries, fonts, icons or images.
 - Never edit `dist/` by hand. Rebuild and commit it with the source change.
 - All visible text goes in `src/i18n/*.json`, with identical keys in all three languages.
 - One CSS file. JavaScript only for the contact form; core content works without it.
-- Relative links, except in `404.html`.
+- Relative links, except in `404.html`, which uses `SITE_BASE` (`/personal-website/`).
 - Small commits with a clear message.
 
 ## Content and privacy rules

@@ -18,9 +18,17 @@ three languages, then recreates `dist/`. If a check fails, `dist/` is left uncha
 
     python -m http.server 8000 --directory dist
 
-Then open <http://localhost:8000/>. Opening `dist/index.html` directly also works, except that
-`404.html` uses root paths and needs the server. The local server does not show `404.html` for
-unknown addresses; open <http://localhost:8000/404.html>.
+Then open <http://localhost:8000/>. All pages use relative links and work this way. Only
+`404.html` links to `/personal-website/...`, the path of the live site, so its links work on
+GitHub Pages and not in this preview.
+
+## Test
+
+    python tests/check_site.py
+
+Checks every local link and asset under `/personal-website/`, `lang`, title and description,
+placeholders, forbidden personal data and translation keys. Browser tests and the results are
+in `tests/` (`browser_tests.py` needs Playwright; see `tests/TEST_REPORT.md`).
 
 ## Change content
 
@@ -31,11 +39,17 @@ unknown addresses; open <http://localhost:8000/404.html>.
 E-mail and profile links are constants at the top of `build.py`. The lists of interests and
 activities (proper names only) are in `src/templates/`.
 
-## Deploy (Vercel)
+## Deploy (GitHub Pages)
 
-`dist/` is committed, so Vercel runs no install or build step. `vercel.json` sets `dist/` as the
-output directory. Import the Git repository into Vercel, or deploy with the Vercel CLI from the
-project root. Always build and commit `dist/` before deploying.
+Live site: <https://ilyas-50.github.io/personal-website/>
+
+1. Run `python build.py` and `python tests/check_site.py`.
+2. Commit the source and `dist/` together.
+3. Push to `main`. The workflow `.github/workflows/pages.yml` publishes `dist/` as it is;
+   it runs no build step. Progress is shown under Actions on GitHub.
+
+The site path `/personal-website/` is set as `SITE_BASE` in `build.py` and in
+`tests/check_site.py`; change both if the repository is renamed.
 
 ## Layout
 
@@ -46,6 +60,8 @@ project root. Always build and commit `dist/` before deploying.
 | `src/assets/` | `style.css`, `form.js` |
 | `build.py` | Generator and key check |
 | `dist/` | Generated site (do not edit by hand) |
+| `tests/` | Site checker, browser tests, test report and evidence |
+| `.github/workflows/` | GitHub Pages deployment |
 | `design/` | Mermaid design sources |
 | `docs/` | Reports; ignored by Git |
 
