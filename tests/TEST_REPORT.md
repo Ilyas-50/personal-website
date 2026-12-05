@@ -134,10 +134,45 @@ D-01 to D-12 are the design defects from the visual review, fixed earlier.
 3. **Real mail applications (AC-10):** submit the form with Gmail in the browser, Outlook and a phone mail app; check a long Kazakh or Russian message is not cut off.
 4. **Screen reader:** NVDA or Narrator on Windows, VoiceOver on iPhone. Check that headings, language changes, language link names, form hints, errors and the "no e-mail app" hint are announced.
 5. **Language review (AC-02):** a native Kazakh and Russian reader proofreads every page.
-6. **Performance (NFR-06):** Lighthouse on the live site, mobile, 3 runs: Performance ≥ 90, LCP ≤ 2.5 s. Page size is about 20 KB (HTML + CSS + JS), far below 500 KB.
+6. **Performance (NFR-06):** first Lighthouse run done (section 6.2); repeat for 3 runs, LCP ≤ 2.5 s. Page size is about 20 KB (HTML + CSS + JS), far below 500 KB.
 7. **Zoom:** browser zoom to 200 % and larger text size without lost content.
 8. **Certificate:** click the padlock on the live site and confirm a valid certificate for `*.github.io`.
 9. **External links:** GitLab, repository and LinkedIn links open when signed out.
-10. **Usability:** a first-time visitor finds the project and the contact page without help (≤ 2 clicks).
-11. **Lighthouse Accessibility (NFR-03), pending:** run in Chrome DevTools; score ≥ 95.
+10. **Usability:** done once (section 6.1); repeat after D-16 and D-17.
+11. **Lighthouse (NFR-03, NFR-06):** done once, all four scores 100 (section 6.2); two more runs and a run after D-15 to D-17 remain.
 12. **WAVE (NFR-03), pending:** run the WAVE browser extension; 0 errors.
+
+## 6. Executed manual and live tests (5–6 December 2026)
+
+### 6.1 Manual test with a second person (T-33)
+
+Tester: a second person who did not take part in the project, on the live site
+<https://ilyas-50.github.io/personal-website/>, without help from the author. The tester's device and
+browser were not recorded. Tested build: before the D-16 and D-17 fixes (commit `e9456af`).
+
+| Task | Result | Observation |
+|---|---|---|
+| 1. Find which university the author studies at | Pass | Found at once on the home page |
+| 2. Find the main project and open the link to its code | Pass | Found in 2 clicks; the GitLab link opened correctly |
+| 3. Switch the site to Kazakh | Pass | Works, but the tester did not notice the language switch in the corner at first (D-17) |
+| 4. Submit the contact form empty, then filled in | Pass | The empty form showed the error in Russian; the filled form opened the mail application |
+| 5. Type `help` and `skills` in the terminal | Pass with a usability problem | `help` works and the command chips are available, but the tester first took the terminal for decoration and did not realise commands can be typed (D-16); with the hints the tester understood it |
+
+Tester's main remark: make it more obvious that the terminal accepts commands, for example with a prompt
+such as "Type a command…", a highlighted input field or a short first-visit hint. Both findings were
+recorded as D-16 and D-17 and fixed in `30c1a1b` (section 4). A repeat with a new person is still open
+(section 5, item 1).
+
+### 6.2 Lighthouse on the live site (T-34, NFR-03 and NFR-06)
+
+Chrome DevTools Lighthouse, mobile, page <https://ilyas-50.github.io/personal-website/ru/index.html>,
+5 December 2026, 23:42, build `e775144` (CHG-02, before D-15).
+
+| Category | Score | Target | Result |
+|---|---|---|---|
+| Performance | 100 | ≥ 90 (NFR-06) | Pass |
+| Accessibility | 100 | ≥ 95 (NFR-03) | Pass |
+| Best Practices | 100 | — | Pass |
+| SEO | 100 | — | Pass |
+
+Evidence: `tests/evidence/lighthouse_live_ru_mobile.png`. One run was recorded, not three; WAVE was not run.

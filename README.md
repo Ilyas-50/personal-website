@@ -96,4 +96,9 @@ The site path `/personal-website/` is set as `SITE_BASE` in `build.py` and in
 
 ## Licence
 
-Not chosen yet.
+- **Code** (`build.py`, `src/templates/`, `src/assets/`, `tests/`, `.github/`): MIT License, see `LICENSE`.
+- **Personal content** (texts in `src/i18n/`, and the generated pages in `dist/`): © 2026 Yelubayev Ilyas,
+  all rights reserved. It may not be reused without permission.
+- **Illustrations:** inline SVG drawn for this site. No third-party images, icons, fonts or libraries are used.
+- **Build-time tools:** Python standard library (PSF License); the browser tests use Playwright (Apache 2.0)
+  and axe-core (MPL 2.0) in the test environment only; nothing from them is published.
