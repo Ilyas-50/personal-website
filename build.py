@@ -17,6 +17,9 @@ SWITCH_ORDER = ("kk", "ru", "en")  # order of the language buttons
 PAGES = {"home": "index.html", "education": "education.html", "projects": "projects.html",
          "contact": "contact.html", "privacy": "privacy.html"}
 
+# Decorative icons for the "Beyond technology" list, in the order of the language files
+BEYOND_ICONS = ("chess", "mountains", "map")
+
 # Page-specific scripts after motion.js (all are progressive enhancement)
 PAGE_SCRIPTS = {"contact": ("form.js",)}
 
@@ -99,6 +102,19 @@ def string_lists(value, prefix=""):
         yield prefix, value
 
 
+def illustrations():
+    """Inline SVG drawings from src/templates/svg/: $svg_network, $svg_server, ... (decorative)."""
+    return {f"svg_{path.stem}": read(path).strip() for path in sorted((SRC / "templates" / "svg").glob("*.svg"))}
+
+
+def beyond_items(text, svgs):
+    """'Beyond technology' list with one decorative icon per item."""
+    if len(text["beyond"]) != len(BEYOND_ICONS):
+        raise BuildError(f"beyond: {len(text['beyond'])} items but {len(BEYOND_ICONS)} icons in BEYOND_ICONS")
+    return "\n".join(f'            <li>{svgs["svg_" + icon]}<span>{escape(item)}</span></li>'
+                     for icon, item in zip(BEYOND_ICONS, text["beyond"]))
+
+
 def skill_groups(text):
     """Skills grouped by area: a heading and a row of tags per group, no levels."""
     return "\n".join(
@@ -129,6 +145,9 @@ def page_values(text):
     for key, value in string_lists(text):
         values[f"{key}_items"] = list_items(value)
     values["skill_groups"] = skill_groups(text)
+    svgs = illustrations()
+    values.update(svgs)
+    values["beyond_icon_items"] = beyond_items(text, svgs)
     values["stage_items"] = stage_items(text)
     links = ((f"mailto:{EMAIL}", values["contact_email"], EMAIL),
              (f"https://{GITLAB}", values["contact_gitlab"], GITLAB),

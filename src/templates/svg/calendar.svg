@@ -1,0 +1,15 @@
+<svg class="card-art" aria-hidden="true" focusable="false" viewBox="0 0 120 80">
+  <rect class="art-soft" x="16" y="14" width="64" height="58" rx="5"/>
+  <rect class="art-main" x="16" y="14" width="64" height="14" rx="5"/>
+  <path class="art-line" d="M30 8v12M66 8v12"/>
+  <g class="art-grid">
+    <rect x="24" y="34" width="10" height="8" rx="1"/><rect x="38" y="34" width="10" height="8" rx="1"/><rect x="52" y="34" width="10" height="8" rx="1"/>
+    <rect x="24" y="46" width="10" height="8" rx="1"/><rect class="art-mark" x="38" y="46" width="10" height="8" rx="1"/><rect x="52" y="46" width="10" height="8" rx="1"/>
+    <rect x="24" y="58" width="10" height="8" rx="1"/><rect x="38" y="58" width="10" height="8" rx="1"/>
+  </g>
+  <g class="art-bell">
+    <path class="art-bell-body" d="M92 30c-7 0-11 5-11 12v8l-4 5h30l-4-5v-8c0-7-4-12-11-12z"/>
+    <path class="art-line" d="M88 58a4 4 0 0 0 8 0"/>
+    <path class="art-line" d="M92 26v4"/>
+  </g>
+</svg>

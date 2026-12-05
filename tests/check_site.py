@@ -44,8 +44,8 @@ OVERCLAIM = r"(?i)passionat|\bexpert|innovat|\bproduction\b|страстн|эк�
 
 # Home and Projects sections (CHG-01): selector-free counts of headings and list items per page.
 SECTIONS = {
-    "index.html": {"h2": 6, "skill-group": 4, "list": 4},
-    "projects.html": {"project-title": 3},
+    "index.html": {"h2": 6, "skill-group": 4, "list": 3, "icon-list": 1, "icon": 3},
+    "projects.html": {"project-title": 3, "card-art": 3},
 }
 
 # The stylesheet uses no external or image resources at all.

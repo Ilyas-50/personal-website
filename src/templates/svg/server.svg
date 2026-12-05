@@ -1,0 +1,14 @@
+<svg class="card-art" aria-hidden="true" focusable="false" viewBox="0 0 120 80">
+  <rect class="art-soft" x="30" y="10" width="60" height="64" rx="4"/>
+  <rect class="art-main" x="34" y="14" width="52" height="16" rx="2"/>
+  <rect class="art-main" x="34" y="34" width="52" height="16" rx="2"/>
+  <rect class="art-main" x="34" y="54" width="52" height="16" rx="2"/>
+  <path class="art-line-light" d="M40 22h18M40 42h18M40 62h18"/>
+  <circle class="art-led" cx="70" cy="22" r="2.2" style="animation-delay:-0.3s"/>
+  <circle class="art-led" cx="78" cy="22" r="2.2" style="animation-delay:-1.4s"/>
+  <circle class="art-led" cx="70" cy="42" r="2.2" style="animation-delay:-0.9s"/>
+  <circle class="art-led" cx="78" cy="42" r="2.2" style="animation-delay:-2.1s"/>
+  <circle class="art-led" cx="70" cy="62" r="2.2" style="animation-delay:-1.7s"/>
+  <circle class="art-led" cx="78" cy="62" r="2.2" style="animation-delay:-0.5s"/>
+  <path class="art-line" d="M24 74h72"/>
+</svg>

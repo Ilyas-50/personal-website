@@ -1,0 +1,11 @@
+<svg class="card-art" aria-hidden="true" focusable="false" viewBox="0 0 120 80">
+  <rect class="art-soft" x="4" y="10" width="28" height="22" rx="3"/>
+  <rect class="art-soft" x="4" y="38" width="28" height="22" rx="3"/>
+  <path class="art-line" d="M10 16h16M10 21h12M10 44h16M10 49h12"/>
+  <path class="art-flow" d="M34 21 C 48 21, 46 40, 58 40 M34 49 C 46 49, 48 40, 58 40"/>
+  <rect class="art-main" x="58" y="26" width="26" height="28" rx="4"/>
+  <path class="art-line-light" d="M64 34h14M64 40h14M64 46h14"/>
+  <path class="art-flow" d="M84 40h12"/>
+  <path class="art-line" d="M96 26l12 7v14l-12 7-12-7V33z"/>
+  <path class="art-line" d="M96 26v14l12-7M96 40l-12-7"/>
+</svg>
