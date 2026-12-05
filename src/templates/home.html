@@ -1,27 +1,31 @@
-    <section class="hero">
-      <h1>$name</h1>
-      <p>$intro</p>
+    <div class="band hero">
+      <div class="wrap">
+        <h1>$name</h1>
+        <p class="lead">$intro</p>
 $contact_links
-    </section>
-    <div class="cards">
+      </div>
+    </div>
+    <div class="wrap content">
+      <div class="cards">
+        <section class="card">
+          <h2>$ui_interests</h2>
+          <p>$hobbies</p>
+        </section>
+        <section class="card">
+          <h2>$ui_featured</h2>
+          <p class="project-name">$project_name</p>
+          <p>$project</p>
+          <p><a class="button button-quiet" href="projects.html">$nav_projects</a></p>
+        </section>
+        <section class="card">
+          <h2>$ui_plans</h2>
+          <p>$plans</p>
+        </section>
+      </div>
       <section class="card">
-        <h2>$ui_interests</h2>
-        <p>$hobbies</p>
-      </section>
-      <section class="card">
-        <h2>$ui_featured</h2>
-        <p><strong>$project_name</strong></p>
-        <p>$project</p>
-        <p><a class="action" href="projects.html">$nav_projects</a></p>
-      </section>
-      <section class="card">
-        <h2>$ui_plans</h2>
-        <p>$plans</p>
+        <h2>$ui_skills</h2>
+        <ul class="chips">
+$skills_items
+        </ul>
       </section>
     </div>
-    <section class="card">
-      <h2>$ui_skills</h2>
-      <ul class="chips">
-$skills_items
-      </ul>
-    </section>

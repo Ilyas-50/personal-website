@@ -102,9 +102,10 @@ def page_values(text):
     links = ((f"mailto:{EMAIL}", values["contact_email"], EMAIL),
              (f"https://{GITLAB}", values["contact_gitlab"], GITLAB),
              (f"https://{LINKEDIN}", values["contact_linkedin"], LINKEDIN))
-    items = "\n".join(f'        <li><a href="{url}">{label}: <span>{shown}</span></a></li>'
+    items = "\n".join(f'          <li><a href="{url}"><span class="contact-label">{label}</span>'
+                      f'<span class="contact-value">{shown}</span></a></li>'
                       for url, label, shown in links)
-    values["contact_links"] = f'      <ul class="link-list contacts">\n{items}\n      </ul>'
+    values["contact_links"] = f'        <ul class="contact-list">\n{items}\n        </ul>'
     return values
 
 
@@ -114,11 +115,11 @@ def build_page(lang, page, text, data):
     values["lang"] = lang
     values["title"] = f"{values['name']}: {values['nav_' + page]}"
     values["nav_links"] = "\n".join(
-        '        <li><a href="{}"{}>{}</a></li>'.format(
+        '          <li><a href="{}"{}>{}</a></li>'.format(
             target, ' aria-current="page"' if key == page else "", values["nav_" + key])
         for key, target in PAGES.items())
     values["language_links"] = "\n".join(
-        '        <li><a href="../{0}/{1}" lang="{0}" hreflang="{0}"{2}>{3}</a></li>'.format(
+        '          <li><a href="../{0}/{1}" lang="{0}" hreflang="{0}"{2}>{3}</a></li>'.format(
             code, filename, ' aria-current="true"' if code == lang else "",
             escape(data[code]["language"]["code"]))
         for code in SWITCH_ORDER)

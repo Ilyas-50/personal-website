@@ -5,65 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yelubayev Ilyas: Projects and activities</title>
   <meta name="description" content="Personal website of Yelubayev Ilyas, a KBTU student interested in DevOps.">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="site-name" href="index.html">Yelubayev Ilyas</a>
-    <nav class="language" aria-label="Language">
-      <ul>
-        <li><a href="../kk/projects.html" lang="kk" hreflang="kk">KZ</a></li>
-        <li><a href="../ru/projects.html" lang="ru" hreflang="ru">RU</a></li>
-        <li><a href="../en/projects.html" lang="en" hreflang="en" aria-current="true">EN</a></li>
-      </ul>
-    </nav>
-    <nav class="main-nav" aria-label="Main navigation">
-      <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="education.html">Education</a></li>
-        <li><a href="projects.html" aria-current="page">Projects and activities</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-      </ul>
-    </nav>
+    <div class="wrap header-inner">
+      <a class="site-name" href="index.html">Yelubayev Ilyas</a>
+      <nav class="language" aria-label="Language">
+        <ul>
+          <li><a href="../kk/projects.html" lang="kk" hreflang="kk">KZ</a></li>
+          <li><a href="../ru/projects.html" lang="ru" hreflang="ru">RU</a></li>
+          <li><a href="../en/projects.html" lang="en" hreflang="en" aria-current="true">EN</a></li>
+        </ul>
+      </nav>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="education.html">Education</a></li>
+          <li><a href="projects.html" aria-current="page">Projects and activities</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
   <main id="main" tabindex="-1">
-    <h1>Projects and activities</h1>
-    <section class="card">
-      <h2>Project: devops-api</h2>
-      <p>A learning project with a small REST API (Python, Flask, PostgreSQL). The focus is the path of code from commit to a Docker image in a private registry. It runs locally on my laptop (WSL2).</p>
-      <h3 id="pipeline-heading">Pipeline and tools</h3>
-      <ol class="pipeline" aria-labelledby="pipeline-heading">
+    <div class="band">
+      <div class="wrap">
+        <h1>Projects and activities</h1>
+      </div>
+    </div>
+    <div class="wrap content">
+      <section class="card" aria-labelledby="project-heading">
+        <p class="label">Project</p>
+        <h2 id="project-heading" class="project-title">devops-api</h2>
+        <p>A learning project with a small REST API (Python, Flask, PostgreSQL). The focus is the path of code from commit to a Docker image in a private registry. It runs locally on my laptop (WSL2).</p>
+        <h3 id="pipeline-heading">Pipeline and tools</h3>
+        <ol class="pipeline" aria-labelledby="pipeline-heading">
         <li class="stage"><span class="stage-name">lint</span></li>
         <li class="stage"><span class="stage-name">test</span></li>
         <li class="stage"><span class="stage-name">quality gate</span><span class="stage-tool">SonarQube</span></li>
         <li class="stage"><span class="stage-name">build</span></li>
         <li class="stage"><span class="stage-name">publish</span><span class="stage-tool">Nexus</span></li>
         <li class="stage stage-planned"><span class="stage-name">deploy</span><span class="stage-status">planned</span></li>
-      </ol>
-      <p>GitLab CI with my own runner: lint, test, SonarQube quality gate, build, publish to Nexus. The database password is kept in HashiCorp Vault. A deployment stage is planned, not yet built.</p>
-      <h3>Repository</h3>
-      <p><a class="action" href="https://gitlab.com/ilyasworkspace50/cicd-pet-project">gitlab.com/ilyasworkspace50/cicd-pet-project</a></p>
-    </section>
-    <section class="card">
-      <h2>Achievement</h2>
-      <p>Third place at the Agentic Football Cup, an AI football agents championship (Halyk × AWS), Halyk OIY Tech 2026.</p>
-    </section>
-    <section class="card">
-      <h2>Activities</h2>
-      <ul>
+        </ol>
+        <p>GitLab CI with my own runner: lint, test, SonarQube quality gate, build, publish to Nexus. The database password is kept in HashiCorp Vault. A deployment stage is planned, not yet built.</p>
+        <h3>Repository</h3>
+        <p><a class="button button-quiet" href="https://gitlab.com/ilyasworkspace50/cicd-pet-project"><span class="mono">gitlab.com/ilyasworkspace50/cicd-pet-project</span></a></p>
+      </section>
+      <div class="grid grid-2">
+        <section class="card">
+          <h2>Achievement</h2>
+          <p>Third place at the Agentic Football Cup, an AI football agents championship (Halyk × AWS), Halyk OIY Tech 2026.</p>
+        </section>
+        <section class="card">
+          <h2>Activities</h2>
+          <ul>
         <li>devops-api</li>
         <li>Agentic Football Cup</li>
-      </ul>
-    </section>
+          </ul>
+        </section>
+      </div>
+    </div>
   </main>
   <footer class="site-footer">
-    <ul class="link-list">
-      <li><a href="privacy.html">Privacy</a></li>
-      <li><a href="contact.html">Contact</a></li>
-    </ul>
+    <div class="wrap footer-inner">
+      <span class="footer-name">Yelubayev Ilyas</span>
+      <ul class="footer-links">
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
   </footer>
 </body>
 </html>

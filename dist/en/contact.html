@@ -5,57 +5,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yelubayev Ilyas: Contact</title>
   <meta name="description" content="Personal website of Yelubayev Ilyas, a KBTU student interested in DevOps.">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="site-name" href="index.html">Yelubayev Ilyas</a>
-    <nav class="language" aria-label="Language">
-      <ul>
-        <li><a href="../kk/contact.html" lang="kk" hreflang="kk">KZ</a></li>
-        <li><a href="../ru/contact.html" lang="ru" hreflang="ru">RU</a></li>
-        <li><a href="../en/contact.html" lang="en" hreflang="en" aria-current="true">EN</a></li>
-      </ul>
-    </nav>
-    <nav class="main-nav" aria-label="Main navigation">
-      <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="education.html">Education</a></li>
-        <li><a href="projects.html">Projects and activities</a></li>
-        <li><a href="contact.html" aria-current="page">Contact</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-      </ul>
-    </nav>
+    <div class="wrap header-inner">
+      <a class="site-name" href="index.html">Yelubayev Ilyas</a>
+      <nav class="language" aria-label="Language">
+        <ul>
+          <li><a href="../kk/contact.html" lang="kk" hreflang="kk">KZ</a></li>
+          <li><a href="../ru/contact.html" lang="ru" hreflang="ru">RU</a></li>
+          <li><a href="../en/contact.html" lang="en" hreflang="en" aria-current="true">EN</a></li>
+        </ul>
+      </nav>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="education.html">Education</a></li>
+          <li><a href="projects.html">Projects and activities</a></li>
+          <li><a href="contact.html" aria-current="page">Contact</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
   <main id="main" tabindex="-1">
-    <h1>Contact</h1>
-      <ul class="link-list contacts">
-        <li><a href="mailto:ilyasworkspace50@gmail.com">E-mail: <span>ilyasworkspace50@gmail.com</span></a></li>
-        <li><a href="https://gitlab.com/ilyasworkspace50">GitLab: <span>gitlab.com/ilyasworkspace50</span></a></li>
-        <li><a href="https://www.linkedin.com/in/yelubayev-ilyas">LinkedIn: <span>www.linkedin.com/in/yelubayev-ilyas</span></a></li>
-      </ul>
-    <!-- Shown by form.js: without JavaScript the links above are the way to make contact. -->
-    <form id="contact-form" class="card" data-email="ilyasworkspace50@gmail.com" novalidate hidden>
-      <p class="field">
-        <label for="name">Name</label>
-        <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
-        <span id="name-error" class="error" role="alert" data-message="Enter your name (1–60 characters)."></span>
-      </p>
-      <p class="field">
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="6" required aria-describedby="message-error"></textarea>
-        <span id="message-error" class="error" role="alert" data-message="Enter a message (10–1000 characters)."></span>
-      </p>
-      <button type="submit">Open in e-mail app</button>
-    </form>
+    <div class="band">
+      <div class="wrap">
+        <h1>Contact</h1>
+      </div>
+    </div>
+    <div class="wrap content">
+      <div class="grid grid-2">
+        <ul class="contact-list">
+          <li><a href="mailto:ilyasworkspace50@gmail.com"><span class="contact-label">E-mail</span><span class="contact-value">ilyasworkspace50@gmail.com</span></a></li>
+          <li><a href="https://gitlab.com/ilyasworkspace50"><span class="contact-label">GitLab</span><span class="contact-value">gitlab.com/ilyasworkspace50</span></a></li>
+          <li><a href="https://www.linkedin.com/in/yelubayev-ilyas"><span class="contact-label">LinkedIn</span><span class="contact-value">www.linkedin.com/in/yelubayev-ilyas</span></a></li>
+        </ul>
+        <!-- Shown by form.js: without JavaScript the links are the way to make contact. -->
+        <form id="contact-form" class="card" data-email="ilyasworkspace50@gmail.com" novalidate hidden>
+          <p class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+            <span id="name-error" class="error" role="alert" data-message="Enter your name (1–60 characters)."></span>
+          </p>
+          <p class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="6" required aria-describedby="message-error"></textarea>
+            <span id="message-error" class="error" role="alert" data-message="Enter a message (10–1000 characters)."></span>
+          </p>
+          <button class="button" type="submit">Open in e-mail app</button>
+        </form>
+      </div>
+    </div>
   </main>
   <footer class="site-footer">
-    <ul class="link-list">
-      <li><a href="privacy.html">Privacy</a></li>
-      <li><a href="contact.html">Contact</a></li>
-    </ul>
+    <div class="wrap footer-inner">
+      <span class="footer-name">Yelubayev Ilyas</span>
+      <ul class="footer-links">
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
   </footer>
   <script src="../assets/form.js" defer></script>
 </body>

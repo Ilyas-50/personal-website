@@ -1,22 +1,31 @@
-    <h1>$nav_projects</h1>
-    <section class="card">
-      <h2>$ui_project: $project_name</h2>
-      <p>$project</p>
-      <h3 id="pipeline-heading">$ui_pipeline</h3>
-      <ol class="pipeline" aria-labelledby="pipeline-heading">
+    <div class="band">
+      <div class="wrap">
+        <h1>$nav_projects</h1>
+      </div>
+    </div>
+    <div class="wrap content">
+      <section class="card" aria-labelledby="project-heading">
+        <p class="label">$ui_project</p>
+        <h2 id="project-heading" class="project-title">$project_name</h2>
+        <p>$project</p>
+        <h3 id="pipeline-heading">$ui_pipeline</h3>
+        <ol class="pipeline" aria-labelledby="pipeline-heading">
 $stage_items
-      </ol>
-      <p>$pipeline</p>
-      <h3>$ui_repository</h3>
-      <p><a class="action" href="$repo_url">$repo_text</a></p>
-    </section>
-    <section class="card">
-      <h2>$ui_achievement</h2>
-      <p>$achievement</p>
-    </section>
-    <section class="card">
-      <h2>$ui_activities</h2>
-      <ul>
+        </ol>
+        <p>$pipeline</p>
+        <h3>$ui_repository</h3>
+        <p><a class="button button-quiet" href="$repo_url"><span class="mono">$repo_text</span></a></p>
+      </section>
+      <div class="grid grid-2">
+        <section class="card">
+          <h2>$ui_achievement</h2>
+          <p>$achievement</p>
+        </section>
+        <section class="card">
+          <h2>$ui_activities</h2>
+          <ul>
 $activities_items
-      </ul>
-    </section>
+          </ul>
+        </section>
+      </div>
+    </div>

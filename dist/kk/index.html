@@ -5,59 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Елубаев Ильяс: Басты бет</title>
   <meta name="description" content="ҚБТУ студенті, DevOps саласына қызығатын Елубаев Ильястың жеке сайты.">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Негізгі мазмұнға өту</a>
   <header class="site-header">
-    <a class="site-name" href="index.html">Елубаев Ильяс</a>
-    <nav class="language" aria-label="Тіл">
-      <ul>
-        <li><a href="../kk/index.html" lang="kk" hreflang="kk" aria-current="true">KZ</a></li>
-        <li><a href="../ru/index.html" lang="ru" hreflang="ru">RU</a></li>
-        <li><a href="../en/index.html" lang="en" hreflang="en">EN</a></li>
-      </ul>
-    </nav>
-    <nav class="main-nav" aria-label="Негізгі мәзір">
-      <ul>
-        <li><a href="index.html" aria-current="page">Басты бет</a></li>
-        <li><a href="education.html">Білім</a></li>
-        <li><a href="projects.html">Жобалар мен белсенділік</a></li>
-        <li><a href="contact.html">Байланыс</a></li>
-        <li><a href="privacy.html">Құпиялылық</a></li>
-      </ul>
-    </nav>
+    <div class="wrap header-inner">
+      <a class="site-name" href="index.html">Елубаев Ильяс</a>
+      <nav class="language" aria-label="Тіл">
+        <ul>
+          <li><a href="../kk/index.html" lang="kk" hreflang="kk" aria-current="true">KZ</a></li>
+          <li><a href="../ru/index.html" lang="ru" hreflang="ru">RU</a></li>
+          <li><a href="../en/index.html" lang="en" hreflang="en">EN</a></li>
+        </ul>
+      </nav>
+      <nav class="main-nav" aria-label="Негізгі мәзір">
+        <ul>
+          <li><a href="index.html" aria-current="page">Басты бет</a></li>
+          <li><a href="education.html">Білім</a></li>
+          <li><a href="projects.html">Жобалар мен белсенділік</a></li>
+          <li><a href="contact.html">Байланыс</a></li>
+          <li><a href="privacy.html">Құпиялылық</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
   <main id="main" tabindex="-1">
-    <section class="hero">
-      <h1>Елубаев Ильяс</h1>
-      <p>Мен Елубаев Ильяспын, ҚБТУ-дың «Есептеу техникасы және бағдарламалық қамтамасыз ету» білім беру бағдарламасының студентімін. DevOps, Linux және Docker-ге қызығамын.</p>
-      <ul class="link-list contacts">
-        <li><a href="mailto:ilyasworkspace50@gmail.com">Эл. пошта: <span>ilyasworkspace50@gmail.com</span></a></li>
-        <li><a href="https://gitlab.com/ilyasworkspace50">GitLab: <span>gitlab.com/ilyasworkspace50</span></a></li>
-        <li><a href="https://www.linkedin.com/in/yelubayev-ilyas">LinkedIn: <span>www.linkedin.com/in/yelubayev-ilyas</span></a></li>
-      </ul>
-    </section>
-    <div class="cards">
-      <section class="card">
-        <h2>Қызығушылықтар мен хобби</h2>
-        <p>DevOps, Linux және Docker дағдыларын өз пет-жобамда шыңдаймын.</p>
-      </section>
-      <section class="card">
-        <h2>Негізгі жоба</h2>
-        <p><strong>devops-api</strong></p>
-        <p>Шағын REST API (Python, Flask, PostgreSQL) бар оқу жобасы. Негізгі мақсаты — кодтың коммиттен жабық registry-дегі Docker образына дейінгі жолы. Ноутбугімде (WSL2) жергілікті түрде жұмыс істейді.</p>
-        <p><a class="action" href="projects.html">Жобалар мен белсенділік</a></p>
-      </section>
-      <section class="card">
-        <h2>Болашақ жоспарлар</h2>
-        <p>Мақсатым — DevOps инженері болып жұмыс істеу.</p>
-      </section>
+    <div class="band hero">
+      <div class="wrap">
+        <h1>Елубаев Ильяс</h1>
+        <p class="lead">Мен Елубаев Ильяспын, ҚБТУ-дың «Есептеу техникасы және бағдарламалық қамтамасыз ету» білім беру бағдарламасының студентімін. DevOps, Linux және Docker-ге қызығамын.</p>
+        <ul class="contact-list">
+          <li><a href="mailto:ilyasworkspace50@gmail.com"><span class="contact-label">Эл. пошта</span><span class="contact-value">ilyasworkspace50@gmail.com</span></a></li>
+          <li><a href="https://gitlab.com/ilyasworkspace50"><span class="contact-label">GitLab</span><span class="contact-value">gitlab.com/ilyasworkspace50</span></a></li>
+          <li><a href="https://www.linkedin.com/in/yelubayev-ilyas"><span class="contact-label">LinkedIn</span><span class="contact-value">www.linkedin.com/in/yelubayev-ilyas</span></a></li>
+        </ul>
+      </div>
     </div>
-    <section class="card">
-      <h2>Дағдылар мен құралдар</h2>
-      <ul class="chips">
+    <div class="wrap content">
+      <div class="cards">
+        <section class="card">
+          <h2>Қызығушылықтар мен хобби</h2>
+          <p>DevOps, Linux және Docker дағдыларын өз пет-жобамда шыңдаймын.</p>
+        </section>
+        <section class="card">
+          <h2>Негізгі жоба</h2>
+          <p class="project-name">devops-api</p>
+          <p>Шағын REST API (Python, Flask, PostgreSQL) бар оқу жобасы. Негізгі мақсаты — кодтың коммиттен жабық registry-дегі Docker образына дейінгі жолы. Ноутбугімде (WSL2) жергілікті түрде жұмыс істейді.</p>
+          <p><a class="button button-quiet" href="projects.html">Жобалар мен белсенділік</a></p>
+        </section>
+        <section class="card">
+          <h2>Болашақ жоспарлар</h2>
+          <p>Мақсатым — DevOps инженері болып жұмыс істеу.</p>
+        </section>
+      </div>
+      <section class="card">
+        <h2>Дағдылар мен құралдар</h2>
+        <ul class="chips">
         <li>Linux</li>
         <li>Docker</li>
         <li>GitLab CI</li>
@@ -67,14 +73,18 @@
         <li>Python</li>
         <li>Flask</li>
         <li>PostgreSQL</li>
-      </ul>
-    </section>
+        </ul>
+      </section>
+    </div>
   </main>
   <footer class="site-footer">
-    <ul class="link-list">
-      <li><a href="privacy.html">Құпиялылық</a></li>
-      <li><a href="contact.html">Байланыс</a></li>
-    </ul>
+    <div class="wrap footer-inner">
+      <span class="footer-name">Елубаев Ильяс</span>
+      <ul class="footer-links">
+        <li><a href="privacy.html">Құпиялылық</a></li>
+        <li><a href="contact.html">Байланыс</a></li>
+      </ul>
+    </div>
   </footer>
 </body>
 </html>

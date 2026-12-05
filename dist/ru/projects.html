@@ -5,65 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Елубаев Ильяс: Проекты и активности</title>
   <meta name="description" content="Личный сайт Ильяса Елубаева, студента КБТУ, интересующегося DevOps.">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
   <header class="site-header">
-    <a class="site-name" href="index.html">Елубаев Ильяс</a>
-    <nav class="language" aria-label="Язык">
-      <ul>
-        <li><a href="../kk/projects.html" lang="kk" hreflang="kk">KZ</a></li>
-        <li><a href="../ru/projects.html" lang="ru" hreflang="ru" aria-current="true">RU</a></li>
-        <li><a href="../en/projects.html" lang="en" hreflang="en">EN</a></li>
-      </ul>
-    </nav>
-    <nav class="main-nav" aria-label="Основная навигация">
-      <ul>
-        <li><a href="index.html">Главная</a></li>
-        <li><a href="education.html">Образование</a></li>
-        <li><a href="projects.html" aria-current="page">Проекты и активности</a></li>
-        <li><a href="contact.html">Контакты</a></li>
-        <li><a href="privacy.html">Конфиденциальность</a></li>
-      </ul>
-    </nav>
+    <div class="wrap header-inner">
+      <a class="site-name" href="index.html">Елубаев Ильяс</a>
+      <nav class="language" aria-label="Язык">
+        <ul>
+          <li><a href="../kk/projects.html" lang="kk" hreflang="kk">KZ</a></li>
+          <li><a href="../ru/projects.html" lang="ru" hreflang="ru" aria-current="true">RU</a></li>
+          <li><a href="../en/projects.html" lang="en" hreflang="en">EN</a></li>
+        </ul>
+      </nav>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="index.html">Главная</a></li>
+          <li><a href="education.html">Образование</a></li>
+          <li><a href="projects.html" aria-current="page">Проекты и активности</a></li>
+          <li><a href="contact.html">Контакты</a></li>
+          <li><a href="privacy.html">Конфиденциальность</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
   <main id="main" tabindex="-1">
-    <h1>Проекты и активности</h1>
-    <section class="card">
-      <h2>Проект: devops-api</h2>
-      <p>Учебный проект с небольшим REST API (Python, Flask, PostgreSQL). Главное в нём — путь кода от коммита до Docker-образа в приватном registry. Работает локально на моём ноутбуке (WSL2).</p>
-      <h3 id="pipeline-heading">Пайплайн и инструменты</h3>
-      <ol class="pipeline" aria-labelledby="pipeline-heading">
+    <div class="band">
+      <div class="wrap">
+        <h1>Проекты и активности</h1>
+      </div>
+    </div>
+    <div class="wrap content">
+      <section class="card" aria-labelledby="project-heading">
+        <p class="label">Проект</p>
+        <h2 id="project-heading" class="project-title">devops-api</h2>
+        <p>Учебный проект с небольшим REST API (Python, Flask, PostgreSQL). Главное в нём — путь кода от коммита до Docker-образа в приватном registry. Работает локально на моём ноутбуке (WSL2).</p>
+        <h3 id="pipeline-heading">Пайплайн и инструменты</h3>
+        <ol class="pipeline" aria-labelledby="pipeline-heading">
         <li class="stage"><span class="stage-name">линтер</span></li>
         <li class="stage"><span class="stage-name">тесты</span></li>
         <li class="stage"><span class="stage-name">Quality Gate</span><span class="stage-tool">SonarQube</span></li>
         <li class="stage"><span class="stage-name">сборка</span></li>
         <li class="stage"><span class="stage-name">публикация</span><span class="stage-tool">Nexus</span></li>
         <li class="stage stage-planned"><span class="stage-name">деплой</span><span class="stage-status">в планах</span></li>
-      </ol>
-      <p>GitLab CI с собственным раннером: линтер, тесты, Quality Gate в SonarQube, сборка, публикация в Nexus. Пароль базы данных хранится в HashiCorp Vault. Стадия деплоя запланирована, но ещё не сделана.</p>
-      <h3>Репозиторий</h3>
-      <p><a class="action" href="https://gitlab.com/ilyasworkspace50/cicd-pet-project">gitlab.com/ilyasworkspace50/cicd-pet-project</a></p>
-    </section>
-    <section class="card">
-      <h2>Достижение</h2>
-      <p>Третье место в Agentic Football Cup — чемпионате по созданию ИИ футбольных агентов (Halyk × AWS), Halyk OIY Tech 2026.</p>
-    </section>
-    <section class="card">
-      <h2>Активности</h2>
-      <ul>
+        </ol>
+        <p>GitLab CI с собственным раннером: линтер, тесты, Quality Gate в SonarQube, сборка, публикация в Nexus. Пароль базы данных хранится в HashiCorp Vault. Стадия деплоя запланирована, но ещё не сделана.</p>
+        <h3>Репозиторий</h3>
+        <p><a class="button button-quiet" href="https://gitlab.com/ilyasworkspace50/cicd-pet-project"><span class="mono">gitlab.com/ilyasworkspace50/cicd-pet-project</span></a></p>
+      </section>
+      <div class="grid grid-2">
+        <section class="card">
+          <h2>Достижение</h2>
+          <p>Третье место в Agentic Football Cup — чемпионате по созданию ИИ футбольных агентов (Halyk × AWS), Halyk OIY Tech 2026.</p>
+        </section>
+        <section class="card">
+          <h2>Активности</h2>
+          <ul>
         <li>devops-api</li>
         <li>Agentic Football Cup</li>
-      </ul>
-    </section>
+          </ul>
+        </section>
+      </div>
+    </div>
   </main>
   <footer class="site-footer">
-    <ul class="link-list">
-      <li><a href="privacy.html">Конфиденциальность</a></li>
-      <li><a href="contact.html">Контакты</a></li>
-    </ul>
+    <div class="wrap footer-inner">
+      <span class="footer-name">Елубаев Ильяс</span>
+      <ul class="footer-links">
+        <li><a href="privacy.html">Конфиденциальность</a></li>
+        <li><a href="contact.html">Контакты</a></li>
+      </ul>
+    </div>
   </footer>
 </body>
 </html>

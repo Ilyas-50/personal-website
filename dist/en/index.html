@@ -5,59 +5,65 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yelubayev Ilyas: Home</title>
   <meta name="description" content="Personal website of Yelubayev Ilyas, a KBTU student interested in DevOps.">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="site-name" href="index.html">Yelubayev Ilyas</a>
-    <nav class="language" aria-label="Language">
-      <ul>
-        <li><a href="../kk/index.html" lang="kk" hreflang="kk">KZ</a></li>
-        <li><a href="../ru/index.html" lang="ru" hreflang="ru">RU</a></li>
-        <li><a href="../en/index.html" lang="en" hreflang="en" aria-current="true">EN</a></li>
-      </ul>
-    </nav>
-    <nav class="main-nav" aria-label="Main navigation">
-      <ul>
-        <li><a href="index.html" aria-current="page">Home</a></li>
-        <li><a href="education.html">Education</a></li>
-        <li><a href="projects.html">Projects and activities</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-      </ul>
-    </nav>
+    <div class="wrap header-inner">
+      <a class="site-name" href="index.html">Yelubayev Ilyas</a>
+      <nav class="language" aria-label="Language">
+        <ul>
+          <li><a href="../kk/index.html" lang="kk" hreflang="kk">KZ</a></li>
+          <li><a href="../ru/index.html" lang="ru" hreflang="ru">RU</a></li>
+          <li><a href="../en/index.html" lang="en" hreflang="en" aria-current="true">EN</a></li>
+        </ul>
+      </nav>
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="index.html" aria-current="page">Home</a></li>
+          <li><a href="education.html">Education</a></li>
+          <li><a href="projects.html">Projects and activities</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
   <main id="main" tabindex="-1">
-    <section class="hero">
-      <h1>Yelubayev Ilyas</h1>
-      <p>I am Yelubayev Ilyas, a Computer Systems and Software student at KBTU. I am interested in DevOps, Linux and Docker.</p>
-      <ul class="link-list contacts">
-        <li><a href="mailto:ilyasworkspace50@gmail.com">E-mail: <span>ilyasworkspace50@gmail.com</span></a></li>
-        <li><a href="https://gitlab.com/ilyasworkspace50">GitLab: <span>gitlab.com/ilyasworkspace50</span></a></li>
-        <li><a href="https://www.linkedin.com/in/yelubayev-ilyas">LinkedIn: <span>www.linkedin.com/in/yelubayev-ilyas</span></a></li>
-      </ul>
-    </section>
-    <div class="cards">
-      <section class="card">
-        <h2>Interests and hobbies</h2>
-        <p>I practise DevOps, Linux and Docker in my own pet project.</p>
-      </section>
-      <section class="card">
-        <h2>Featured project</h2>
-        <p><strong>devops-api</strong></p>
-        <p>A learning project with a small REST API (Python, Flask, PostgreSQL). The focus is the path of code from commit to a Docker image in a private registry. It runs locally on my laptop (WSL2).</p>
-        <p><a class="action" href="projects.html">Projects and activities</a></p>
-      </section>
-      <section class="card">
-        <h2>Future plans</h2>
-        <p>My goal is to work as a DevOps engineer.</p>
-      </section>
+    <div class="band hero">
+      <div class="wrap">
+        <h1>Yelubayev Ilyas</h1>
+        <p class="lead">I am Yelubayev Ilyas, a Computer Systems and Software student at KBTU. I am interested in DevOps, Linux and Docker.</p>
+        <ul class="contact-list">
+          <li><a href="mailto:ilyasworkspace50@gmail.com"><span class="contact-label">E-mail</span><span class="contact-value">ilyasworkspace50@gmail.com</span></a></li>
+          <li><a href="https://gitlab.com/ilyasworkspace50"><span class="contact-label">GitLab</span><span class="contact-value">gitlab.com/ilyasworkspace50</span></a></li>
+          <li><a href="https://www.linkedin.com/in/yelubayev-ilyas"><span class="contact-label">LinkedIn</span><span class="contact-value">www.linkedin.com/in/yelubayev-ilyas</span></a></li>
+        </ul>
+      </div>
     </div>
-    <section class="card">
-      <h2>Skills and tools</h2>
-      <ul class="chips">
+    <div class="wrap content">
+      <div class="cards">
+        <section class="card">
+          <h2>Interests and hobbies</h2>
+          <p>I practise DevOps, Linux and Docker in my own pet project.</p>
+        </section>
+        <section class="card">
+          <h2>Featured project</h2>
+          <p class="project-name">devops-api</p>
+          <p>A learning project with a small REST API (Python, Flask, PostgreSQL). The focus is the path of code from commit to a Docker image in a private registry. It runs locally on my laptop (WSL2).</p>
+          <p><a class="button button-quiet" href="projects.html">Projects and activities</a></p>
+        </section>
+        <section class="card">
+          <h2>Future plans</h2>
+          <p>My goal is to work as a DevOps engineer.</p>
+        </section>
+      </div>
+      <section class="card">
+        <h2>Skills and tools</h2>
+        <ul class="chips">
         <li>Linux</li>
         <li>Docker</li>
         <li>GitLab CI</li>
@@ -67,14 +73,18 @@
         <li>Python</li>
         <li>Flask</li>
         <li>PostgreSQL</li>
-      </ul>
-    </section>
+        </ul>
+      </section>
+    </div>
   </main>
   <footer class="site-footer">
-    <ul class="link-list">
-      <li><a href="privacy.html">Privacy</a></li>
-      <li><a href="contact.html">Contact</a></li>
-    </ul>
+    <div class="wrap footer-inner">
+      <span class="footer-name">Yelubayev Ilyas</span>
+      <ul class="footer-links">
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
   </footer>
 </body>
 </html>

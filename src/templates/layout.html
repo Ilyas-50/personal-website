@@ -5,32 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$title</title>
   <meta name="description" content="$description">
+  <meta name="color-scheme" content="light">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
   <a class="skip-link" href="#main">$ui_skip</a>
   <header class="site-header">
-    <a class="site-name" href="index.html">$name</a>
-    <nav class="language" aria-label="$ui_language_label">
-      <ul>
+    <div class="wrap header-inner">
+      <a class="site-name" href="index.html">$name</a>
+      <nav class="language" aria-label="$ui_language_label">
+        <ul>
 $language_links
-      </ul>
-    </nav>
-    <nav class="main-nav" aria-label="$ui_nav_label">
-      <ul>
+        </ul>
+      </nav>
+      <nav class="main-nav" aria-label="$ui_nav_label">
+        <ul>
 $nav_links
-      </ul>
-    </nav>
+        </ul>
+      </nav>
+    </div>
   </header>
   <main id="main" tabindex="-1">
 $content
   </main>
   <footer class="site-footer">
-    <ul class="link-list">
-      <li><a href="privacy.html">$nav_privacy</a></li>
-      <li><a href="contact.html">$nav_contact</a></li>
-    </ul>
+    <div class="wrap footer-inner">
+      <span class="footer-name">$name</span>
+      <ul class="footer-links">
+        <li><a href="privacy.html">$nav_privacy</a></li>
+        <li><a href="contact.html">$nav_contact</a></li>
+      </ul>
+    </div>
   </footer>
 $scripts</body>
 </html>
