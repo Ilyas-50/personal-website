@@ -20,6 +20,9 @@ PAGES = {"home": "index.html", "education": "education.html", "projects": "proje
 # Path of the live site on GitHub Pages. Only 404.html uses it: GitHub serves that
 # page at any depth, so its links cannot be relative.
 SITE_BASE = "/personal-website/"
+SITE_URL = "https://ilyas-50.github.io" + SITE_BASE  # used for rel="canonical"
+DEFAULT_LANGUAGE = "en"  # the root page redirects here
+ROOT_ORDER = ("en", "kk", "ru")  # fallback links on the root page
 
 # Public, language-independent facts
 EMAIL = "ilyasworkspace50@gmail.com"
@@ -137,23 +140,24 @@ def build_page(lang, page, text, data):
 
 
 def build_standalone(data):
-    """Root language selector and trilingual 404 page."""
+    """Root page that redirects to the English home page, and the trilingual 404 page."""
     en = data["en"]
     shared = {"description": escape(en["description"]), "skip": escape(en["ui"]["skip"])}
-    choose = " · ".join(f'<span lang="{code}">{escape(data[code]["ui"]["choose_language"])}</span>'
-                        for code in SWITCH_ORDER)
-    tiles = "\n".join(
-        f'        <li><a href="{code}/index.html" lang="{code}" hreflang="{code}">'
-        f'<span class="tile-name">{escape(data[code]["language"]["name"])}'
-        f'<span class="tile-code">{escape(data[code]["language"]["code"])}</span></span>'
-        f'<span class="tile-role">{escape(data[code]["role"])}</span></a></li>'
-        for code in SWITCH_ORDER)
-    selector = (f'      <p class="eyebrow">{choose}</p>\n'
-                f'      <h1>{escape(en["name"])}</h1>\n'
-                f'      <p class="alt-name" lang="kk">{escape(data["kk"]["name"])}</p>\n'
-                f'      <ul class="tiles">\n{tiles}\n      </ul>')
+
+    # Root: immediate redirect without JavaScript; the links are a visible fallback.
+    target = f"{DEFAULT_LANGUAGE}/index.html"
+    head = (f'  <meta http-equiv="refresh" content="0; url={target}">\n'
+            f'  <link rel="canonical" href="{SITE_URL}{target}">\n')
+    blocks = "\n".join(
+        f'      <section lang="{code}">\n'
+        f'        <p>{escape(data[code]["redirect"]["text"])}</p>\n'
+        f'        <p><a class="button button-light" href="{code}/index.html" hreflang="{code}">'
+        f'{escape(data[code]["redirect"]["link"])}</a></p>\n'
+        f'      </section>'
+        for code in ROOT_ORDER)
+    content = f'      <h1>{escape(en["name"])}</h1>\n{blocks}'
     write(STAGING / "index.html", render("standalone.html", dict(
-        shared, root="", title=escape(en["name"]), content=selector)))
+        shared, root="", head_extra=head, title=escape(en["name"]), content=content)))
 
     # 404.html is served at any depth, so its links start at SITE_BASE.
     blocks = "\n".join(
@@ -165,7 +169,7 @@ def build_standalone(data):
         for code in SWITCH_ORDER)
     content = f'      <h1 class="error-code">404</h1>\n{blocks}'
     write(STAGING / "404.html", render("standalone.html", dict(
-        shared, root=SITE_BASE, title=f'404: {escape(en["not_found"]["title"])}', content=content)))
+        shared, root=SITE_BASE, head_extra="", title=f'404: {escape(en["not_found"]["title"])}', content=content)))
 
 
 def build():

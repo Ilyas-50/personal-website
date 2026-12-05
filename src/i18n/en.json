@@ -17,7 +17,6 @@
     "skip": "Skip to content",
     "nav_label": "Main navigation",
     "language_label": "Language",
-    "choose_language": "Choose a language",
     "interests": "Interests and hobbies",
     "featured": "Featured project",
     "plans": "Future plans",
@@ -113,6 +112,10 @@
   "privacy": {
     "text": "This site has no accounts, analytics or database and does not store form input: the form opens your e-mail application. The hosting provider may keep server logs.",
     "questions": "Questions:"
+  },
+  "redirect": {
+    "text": "The site opens in English.",
+    "link": "Go to the English home page"
   },
   "not_found": {
     "title": "Page not found.",

@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 I18N = ROOT / "src" / "i18n"
 SITE_BASE = "/personal-website/"  # path of the live site on GitHub Pages
+SITE_URL = "https://ilyas-50.github.io" + SITE_BASE  # the live site; only rel="canonical" uses it
+ROOT_REDIRECT = "0; url=en/index.html"  # the root page opens the English home page (CHG-01)
 LANGUAGES = ("en", "ru", "kk")
 PAGES = ("index.html", "education.html", "projects.html", "contact.html", "privacy.html")
 ALLOWED_EMAIL = "ilyasworkspace50@gmail.com"
@@ -54,6 +56,8 @@ class Page(HTMLParser):
         self.text = []
         self.values = []     # all attribute values and comments: published, though not shown
         self.language_links = []  # (hreflang, href)
+        self.refresh = None
+        self.canonical = None
         self._in_title = False
         self._skip = 0
 
@@ -68,6 +72,10 @@ class Page(HTMLParser):
             self._in_title = True
         if tag == "meta" and a.get("name") == "description":
             self.description = a.get("content")
+        if tag == "meta" and (a.get("http-equiv") or "").lower() == "refresh":
+            self.refresh = a.get("content")
+        if tag == "link" and a.get("rel") == "canonical":
+            self.canonical = a.get("href")
         if tag == "h1":
             self.h1 += 1
         if tag == "img" and "alt" not in a:
@@ -165,6 +173,8 @@ def check():
         if "main" not in page.ids or ("#main", "href") not in [(v, a) for _, a, v in page.links]:
             errors.append(f"{name}: skip link to #main missing")
         for tag, attribute, value in page.links:
+            if value.startswith(SITE_URL):  # the site's own address: check it as a local path
+                value = urlsplit(value).path
             if value.startswith(("http:", "https:", "mailto:", "data:")):
                 if value.startswith("http:"):
                     errors.append(f"{name}: insecure link {value}")
@@ -177,7 +187,20 @@ def check():
             elif fragment and fragment not in pages.get(target, page).ids:
                 errors.append(f"{name}: anchor #{fragment} not found for {value!r}")
 
-    # Language switch and root tiles: each link opens the same page in its own language (AC-01).
+    # Root page: immediate redirect to the English home page, canonical URL and a visible link (CHG-01)
+    root = pages.get(DIST / "index.html")
+    if root:
+        if root.refresh != ROOT_REDIRECT:
+            errors.append(f"index.html: meta refresh is {root.refresh!r}, expected {ROOT_REDIRECT!r}")
+        if root.canonical != SITE_URL + "en/index.html":
+            errors.append(f"index.html: canonical is {root.canonical!r}, expected {SITE_URL}en/index.html")
+        if ("a", "href", "en/index.html") not in root.links:
+            errors.append("index.html: no visible link to en/index.html")
+    for path, page in pages.items():
+        if path != DIST / "index.html" and page.refresh:
+            errors.append(f"{path.relative_to(DIST).as_posix()}: unexpected meta refresh")
+
+    # Language switch and root fallback links: each link opens the same page in its own language (AC-01).
     for path, page in pages.items():
         if path.name == "404.html" and path.parent == DIST:
             continue

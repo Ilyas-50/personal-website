@@ -35,6 +35,8 @@ FAULTS = (
     ("service with a port", HOME, END, "<p>nexus:8082</p></main>", "possible internal hostname"),
     ("CSS import", "dist/assets/style.css", None, "\n@import url(https://example.com/a.css);\n", "CSS loads a resource"),
     ("wrong language link", HOME, 'href="../ru/index.html"', 'href="../ru/privacy.html"', "language link ru"),
+    ("delayed root redirect", "dist/index.html", 'content="0; url=en/index.html"', 'content="5; url=en/index.html"', "meta refresh is"),
+    ("wrong canonical", "dist/index.html", 'personal-website/en/index.html"', 'personal-website/ru/index.html"', "canonical is"),
 )
 
 
