@@ -1,0 +1,100 @@
+# Test report: personal website of Yelubayev Ilyas
+
+Date: 5 December 2026. Tester: Claude (AI assistant), on behalf of the author.
+Site under test: build at commit `2fdb732` (local) and the live site
+<https://ilyas-50.github.io/personal-website/> as deployed before that commit.
+
+## 1. Environment
+
+| Item | Version or detail |
+|---|---|
+| Build and static checks | Python 3.10.12, standard library only (`build.py`, `tests/check_site.py`) |
+| Browser tests (local) | Playwright 1.63 with headless Chromium 158; `dist/` served under `/personal-website/` by a local server that returns `404.html` with status 404 for unknown paths, as GitHub Pages does |
+| Accessibility scanner | axe-core 4.14.1, rules WCAG 2.0/2.1 A and AA and WCAG 2.2 AA |
+| Live tests | Built-in browser of the Claude desktop app (Chromium-based) on the author's Windows computer |
+| Hosting | GitHub Pages, workflow `.github/workflows/pages.yml` publishes `dist/` on push to `main` |
+| Not available | Firefox and WebKit engines could not be downloaded in the test environment; real phones; screen readers |
+
+How to repeat: `python tests/check_site.py`; for browser tests install Playwright with Chromium and run
+`python tests/browser_tests.py https://ilyas-50.github.io/personal-website/ [axe.min.js]`.
+
+## 2. Test results
+
+Evidence: files in `tests/evidence/`; `browser_results.json` holds the output of T-02 to T-17.
+
+| ID | Requirement / AC | Steps | Expected | Actual | Result | Evidence |
+|---|---|---|---|---|---|---|
+| T-01 | FR-03, NFR-04, NFR-05, AC-02, AC-06, AC-08 | Run `tests/check_site.py` on `dist/` | All local links and assets resolve under `/personal-website/`; html `lang` matches folder; title, meta description, one h1 and skip link on every page; no placeholders, forbidden data or broken UTF-8; i18n keys equal | First run: 4 broken links in `404.html` (D-13). After fix: 17 pages, 0 problems | Fail, then Pass after D-13 fix | Console output; commit `38adeb4`, `2fdb732` |
+| T-02 | FR-01, AC-04 | From each of 15 pages click each of 5 menu items | Correct page opens in 1 click; current item has `aria-current` | 75 clicks, all correct | Pass | browser_results.json |
+| T-03 | FR-02, AC-01 | From each of 15 pages switch to each other language | Same page opens; `html lang` changes | 30 switches, all correct | Pass | browser_results.json |
+| T-04 | FR-02, AC-01 | On the root page click each language tile | kk, ru, en home pages open | All 3 correct | Pass | browser_results.json |
+| T-05 | NFR-01, AC-11 | Open 16 pages at 320, 360, 768, 1366 px | No horizontal scrolling; no element past the viewport | 64 page views, none | Pass | local_kk_projects_360.png, _1366.png |
+| T-06 | NFR-02 | Measure controls and body text at 360 px | Buttons, menu, form controls ≥ 44×44 px; body text ≥ 16 px | All met (inline links inside sentences are excepted, WCAG 2.5.8) | Pass | browser_results.json |
+| T-07 | FR-04, AC-03 | Read Home main content in 3 languages | Name, DevOps, Linux, Docker, DevOps engineer goal | All present | Pass | browser_results.json |
+| T-08 | FR-05, AC-05, AC-06 | Read Education in 3 languages | KBTU, major, 2024–2028, Gymnasium No. 144, 19 subjects; no grades or GPA | All present; 19 subjects each; no grade-like text | Pass | browser_results.json |
+| T-09 | FR-06, FR-07, FR-12, AC-07, AC-08 | Read Projects in 3 languages | 5 built stages plus deploy marked planned; GitLab CI, SonarQube, Nexus, Vault; repository link; no deployment claim | As expected | Pass | local_kk_projects_*.png |
+| T-10 | FR-10, AC-09 | Submit empty form in en, ru, kk | Both messages in page language; focus to Name; no e-mail opens | As expected | Pass | local_ru_form_empty_*.png |
+| T-11 | FR-10 | Submit name 61 chars; message 1001 and 5 chars; blank name; then 60/1000 and 1/10 chars | Invalid inputs rejected with message; boundary values accepted | As expected | Pass | browser_results.json |
+| T-12 | FR-10, AC-10 | Submit valid input in en, kk (Kazakh letters), ru (two lines) | `mailto:` to the author, subject = name, body = message + name, correctly encoded | Captured `mailto:` URL correct in all 3 | Pass | browser_results.json |
+| T-13 | FR-09, AC-13 | On 15 pages click footer Privacy link | Privacy page in the same language | All 15 correct | Pass | browser_results.json |
+| T-14 | NFR-03 | axe-core on 17 pages at 360 and 1366 px | 0 WCAG 2.2 AA violations (contrast, lang, names, landmarks, alt) | 34 page views, 0 violations | Pass | browser_results.json |
+| T-15 | NFR-03, AC-12 | Keyboard only on 16 pages: Tab, Enter on skip link, Tab through all | Skip link first and visible; Enter moves focus to main; every control reached with visible outline | As expected (3 px outline) | Pass (see note) | local_skip_link_focus_360.png |
+| T-16 | NFR-08 | JavaScript disabled: open 15 pages, contact page, switch language | Content, menu, language switch work; form hidden; contact links shown | As expected | Pass | browser_results.json |
+| T-17 | FR-11, AC-16 | Local: console on 16 pages; open unknown URL; click 3 links | No console errors; status 404; styled trilingual page; links open home pages | As expected | Pass | local_404_after_fix_*.png |
+| T-18 | Checker reliability | Plant 13 faults in a copy (phone, birth date, GPA, token, password, private IP, other e-mail, wrong lang, placeholder, broken link, missing description, missing key) and run T-01 | Every fault reported, exit code 1 | 13 of 13 reported | Pass | Console output |
+| T-19 | NFR-07, AC-15 (local part) | Change one string in `ru.json` in a copy, run `build.py` | Change appears in `ru/index.html` only; checker clean | As expected | Pass | Console output |
+| T-20 | NFR-05 | Live: fetch 19 files; check protocol, secure context, charset, link schemes | All 200 over HTTPS; `UTF-8`; no `http:` links | All 200; secure context; UTF-8; 0 insecure links | Pass | Live browser |
+| T-21 | NFR-05, AC-14 | Live: open `http://ilyas-50.github.io/personal-website/kk/education.html` | Redirect to `https://` and the page loads without warning | Landed on the `https://` URL, page shown | Pass | live_kk_education_after_http_redirect.jpg |
+| T-22 | FR-11, AC-16 | Live: open `/personal-website/en/no-such-page.html` | Status 404; styled trilingual page; links to the 3 home pages | Status 404, but page unstyled and its links point to `/kk/index.html` etc. outside the site | Fail (D-13); re-test after push | live_404_before_fix_D-13.jpg |
+| T-23 | FR-03, AC-02 | Live: read `kk/education.html` and `ru/index.html` | Kazakh letters (Ә Қ Ө Ұ Ү І …) and Cyrillic display; `lang="kk"` | Letters present and rendered; lang kk | Pass | live_kk_education_after_http_redirect.jpg |
+| T-24 | NFR-08 (compatibility) | Run T-02 to T-17 in Chromium 158; T-20 to T-23 in the desktop app browser | Works in current browsers | Works in both Chromium-based browsers | Partial pass: Firefox, Safari and Edge not tested | — |
+
+**Summary:** 24 tests: 23 passed, 1 failed (T-22, live 404 page). The failure is caused by D-13,
+which is fixed in commit `2fdb732`; T-22 must be repeated after the author pushes.
+
+**Test-script correction (not a site defect):** the first run of T-15 reported that 1–2 controls
+per page were not reached by Tab. The script identified elements by the start of their HTML,
+and the footer Privacy and Contact links have the same HTML as the menu links, so they were
+counted once. The script now marks each focused element; the site was not changed.
+
+## 3. Traceability: acceptance criteria → tests
+
+| AC | Criterion (short) | Tests | Result |
+|---|---|---|---|
+| AC-01 | Language switch keeps the page | T-03, T-04 | Pass |
+| AC-02 | Text, title, description in page language; Kazakh letters | T-01, T-23 | Pass (automatic); translation quality needs a human reader |
+| AC-03 | Home: name, interests, DevOps goal | T-07 | Pass |
+| AC-04 | Any section within 2 clicks | T-02 | Pass (1 click) |
+| AC-05 | Education content | T-08 | Pass |
+| AC-06 | No grades or documents | T-01, T-08 | Pass |
+| AC-07 | Projects: purpose, five stages, tools, repository | T-09 | Pass |
+| AC-08 | No secrets, tokens, internal IPs or hostnames | T-01, T-09, T-18 | Pass (the site has no images) |
+| AC-09 | Empty form: message, no e-mail | T-10 | Pass |
+| AC-10 | Valid form opens mail client pre-filled | T-12 | Pass for the generated `mailto:` link; opening a real mail application is manual |
+| AC-11 | No horizontal scroll at 360 px | T-05 | Pass (also 320, 768, 1366 px) |
+| AC-12 | Keyboard reachable, visible focus | T-15 | Pass |
+| AC-13 | Footer privacy link, same language | T-13 | Pass |
+| AC-14 | `http://` redirects to `https://` without warning | T-21 | Pass on the live site. The redirect and certificate are provided by GitHub Pages, not by this project; certificate details were not inspected |
+| AC-15 | Changed string appears on the live site | T-19 | Partly tested: local build passes; the live part needs a push, which the author does |
+| AC-16 | Mistyped URL shows trilingual 404 page | T-17, T-22 | Local pass; live fail (D-13), fixed in `2fdb732`, re-test after push |
+
+## 4. Defects
+
+| ID | Found by | Description | Cause | Fix | Commit | Re-test |
+|---|---|---|---|---|---|---|
+| D-13 | T-01, T-22 | On the live site the 404 page has no styles and its three home links lead to `https://ilyas-50.github.io/kk/index.html` etc., which do not exist | The site is a GitHub Pages project site under `/personal-website/`, but `build.py` wrote root-relative paths (`/assets/style.css`, `/<lang>/index.html`) for the 404 page, which was designed for a site at the domain root (Vercel) | `build.py` has `SITE_BASE = "/personal-website/"` and uses it for the 404 page's stylesheet and links | `2fdb732` | T-01 and T-17 pass locally. T-22 on the live site: pending the author's push |
+
+D-01 to D-12 are the design defects from the visual review, fixed earlier.
+
+## 5. Remaining manual tests (second person)
+
+1. **After pushing:** repeat T-22 (live 404 page, styled, links work) and AC-15 (change a string, build, commit, push, see it live).
+2. **Browsers:** Firefox, Edge and Safari on desktop; Chrome on Android and Safari on iPhone. Check layout, menu scrolling on the phone and the language switch.
+3. **Real mail applications (AC-10):** submit the form with Gmail in the browser, Outlook and a phone mail app; check a long Kazakh or Russian message is not cut off.
+4. **Screen reader:** NVDA or Narrator on Windows, VoiceOver on iPhone. Check that headings, language changes and form errors are announced.
+5. **Language review (AC-02):** a native Kazakh and Russian reader proofreads every page.
+6. **Performance (NFR-06):** Lighthouse on the live site, mobile, 3 runs: Performance ≥ 90, LCP ≤ 2.5 s. Page size is about 20 KB (HTML + CSS + JS), far below 500 KB.
+7. **Zoom:** browser zoom to 200 % and larger text size without lost content.
+8. **Certificate:** click the padlock on the live site and confirm a valid certificate for `*.github.io`.
+9. **External links:** GitLab, repository and LinkedIn links open when signed out.
+10. **Usability:** a first-time visitor finds the project and the contact page without help (≤ 2 clicks).
