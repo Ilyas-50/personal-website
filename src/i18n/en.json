@@ -1,6 +1,6 @@
 {
   "name": "Yelubayev Ilyas",
-  "role": "2nd-year student at KBTU · DevOps and infrastructure",
+  "role": "3rd-year student at KBTU · DevOps and infrastructure",
   "location": "Almaty, Kazakhstan",
   "language": {
     "code": "EN",
@@ -37,7 +37,7 @@
     "includes": "What it includes",
     "tools": "Tools"
   },
-  "about": "I am a 2nd-year student at Kazakh-British Technical University (KBTU) in Almaty, in the Computer Systems and Software programme (2024–2028, expected). I am moving towards DevOps, infrastructure and information security. I learn best by practice, so I add my own projects to my university studies.",
+  "about": "I am a 3rd-year student at Kazakh-British Technical University (KBTU) in Almaty, in the Computer Systems and Software programme (2024–2028, expected). I am moving towards DevOps, infrastructure and information security. I learn best by practice, so I add my own projects to my university studies.",
   "interests": [
     "Linux and system administration",
     "DevOps and automation: CI/CD, Docker, GitLab",
