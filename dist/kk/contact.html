@@ -49,12 +49,14 @@
         <form id="contact-form" class="card" data-email="ilyasworkspace50@gmail.com" novalidate hidden>
           <p class="field">
             <label for="name">Аты-жөні</label>
-            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+            <span id="name-hint" class="hint">1–60 таңба.</span>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-hint name-error">
             <span id="name-error" class="error" role="alert" data-message="Атыңызды енгізіңіз (1–60 таңба)."></span>
           </p>
           <p class="field">
             <label for="message">Хабарлама</label>
-            <textarea id="message" name="message" rows="6" required aria-describedby="message-error"></textarea>
+            <span id="message-hint" class="hint">10–1000 таңба.</span>
+            <textarea id="message" name="message" rows="6" required aria-describedby="message-hint message-error"></textarea>
             <span id="message-error" class="error" role="alert" data-message="Хабарлама енгізіңіз (10–1000 таңба)."></span>
           </p>
           <button class="button" type="submit">Поштада ашу</button>

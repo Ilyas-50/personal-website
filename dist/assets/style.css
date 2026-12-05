@@ -225,6 +225,7 @@ input, textarea {
 }
 textarea { resize: vertical; }
 [aria-invalid="true"] { border: 2px solid var(--error); }
+.hint { display: block; margin-bottom: 0.25rem; color: var(--muted); font-size: 0.875rem; }
 .error { display: block; margin-top: 0.25rem; color: var(--error); font-weight: 600; }
 .error:empty { display: none; }
 

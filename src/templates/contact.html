@@ -10,12 +10,14 @@ $contact_links
         <form id="contact-form" class="card" data-email="$email" novalidate hidden>
           <p class="field">
             <label for="name">$contact_name</label>
-            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+            <span id="name-hint" class="hint">$contact_hint_name</span>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-hint name-error">
             <span id="name-error" class="error" role="alert" data-message="$contact_error_name"></span>
           </p>
           <p class="field">
             <label for="message">$contact_message</label>
-            <textarea id="message" name="message" rows="6" required aria-describedby="message-error"></textarea>
+            <span id="message-hint" class="hint">$contact_hint_message</span>
+            <textarea id="message" name="message" rows="6" required aria-describedby="message-hint message-error"></textarea>
             <span id="message-error" class="error" role="alert" data-message="$contact_error_message"></span>
           </p>
           <button class="button" type="submit">$contact_submit</button>

@@ -18,6 +18,13 @@
     return valid;
   }
 
+  // Once a field has been marked invalid, re-check it while the visitor corrects it.
+  rules.forEach(function (rule) {
+    rule.field.addEventListener("input", function () {
+      if (rule.field.getAttribute("aria-invalid") === "true") check(rule);
+    });
+  });
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     var invalid = rules.filter(function (rule) { return !check(rule); });

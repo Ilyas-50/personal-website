@@ -104,6 +104,8 @@
     "name": "Name",
     "message": "Message",
     "submit": "Open in e-mail app",
+    "hint_name": "1–60 characters.",
+    "hint_message": "10–1000 characters.",
     "error_name": "Enter your name (1–60 characters).",
     "error_message": "Enter a message (10–1000 characters)."
   },

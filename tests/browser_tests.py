@@ -175,6 +175,14 @@ def main(base, axe_path=None):
             got = tuple(page.locator(".error").nth(i).inner_text() for i in (0, 1))
             if got != want or page.evaluate("window.__nav"):
                 fails.append(f"name {len(name)} / message {len(message)}: {got}")
+        # limits are shown before submitting, and an error clears once the field is corrected
+        page.goto(base + "en/contact.html")
+        if page.locator(".hint").count() != 2 or not all(page.locator(".hint").nth(i).is_visible() for i in (0, 1)):
+            fails.append("length hints not visible")
+        page.click("#contact-form button[type=submit]")
+        page.fill("#name", "Ann"); page.fill("#message", "Valid message text")
+        if any(page.locator(".error").all_inner_texts()) or page.locator("[aria-invalid=true]").count():
+            fails.append("errors stay after the fields are corrected")
         # boundaries that must pass
         for name, message in (("x" * 60, "y" * 1000), ("A", "y" * 10)):
             page.goto(base + "en/contact.html")
