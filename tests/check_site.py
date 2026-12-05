@@ -48,6 +48,12 @@ SECTIONS = {
     "projects.html": {"project-title": 3, "card-art": 3},
 }
 
+# CHG-02: page weight with its stylesheet and scripts, data blocks for the terminal and the
+# pipeline demo, and animation limits (no flashing; a reduced-motion block must exist).
+PAGE_BUDGET = 500 * 1024
+TERMINAL_COMMANDS = ("help", "whoami", "about", "skills", "projects", "contact", "goals", "lang", "clear")
+MIN_LOOP_SECONDS = 0.5  # endless animations: at most 2 cycles per second, below the 3 flashes/s limit
+
 # The stylesheet uses no external or image resources at all.
 CSS_RESOURCE = r"(?i)@import|\burl\s*\("
 
@@ -68,6 +74,10 @@ class Page(HTMLParser):
         self.classes = {}         # class name -> number of elements
         self.h2 = 0
         self.refresh = None
+        self.svg_visible = 0      # <svg> without aria-hidden="true"
+        self.data = {}            # id -> text of <script type="application/json">
+        self.assets = []          # local stylesheet and script URLs
+        self._data_id = None
         self.canonical = None
         self._in_title = False
         self._skip = 0
@@ -93,6 +103,13 @@ class Page(HTMLParser):
             self.h2 += 1
         for name in (a.get("class") or "").split():
             self.classes[name] = self.classes.get(name, 0) + 1
+        if tag == "svg" and a.get("aria-hidden") != "true":
+            self.svg_visible += 1
+        if tag == "script" and a.get("type") == "application/json":
+            self._data_id = a.get("id", "")
+            self.data[self._data_id] = ""
+        if (tag == "script" and a.get("src")) or (tag == "link" and a.get("rel") == "stylesheet"):
+            self.assets.append(a.get("src") or a.get("href"))
         if tag == "img" and "alt" not in a:
             self.images_without_alt += 1
         if "id" in a:
@@ -108,6 +125,8 @@ class Page(HTMLParser):
             self._in_title = False
         if tag in ("script", "style"):
             self._skip -= 1
+        if tag == "script":
+            self._data_id = None
 
     def handle_comment(self, data):
         self.values.append(data)
@@ -117,6 +136,9 @@ class Page(HTMLParser):
             self.title += data
         if not self._skip:
             self.text.append(data)
+        elif self._data_id is not None:
+            self.data[self._data_id] += data
+            self.values.append(data)  # published: scanned for forbidden data
 
 
 def flatten(value, prefix=""):
@@ -213,6 +235,49 @@ def check():
                 if found != count:
                     errors.append(f"{lang}/{filename}: {found} x {name}, expected {count}")
 
+    # CHG-02: decorative SVG hidden from screen readers; page weight; terminal and pipeline data
+    for path, page in pages.items():
+        name = path.relative_to(DIST).as_posix()
+        if page.svg_visible:
+            errors.append(f"{name}: {page.svg_visible} <svg> without aria-hidden=\"true\"")
+        weight = path.stat().st_size
+        for asset in page.assets:
+            target = resolve(path, asset)[0]
+            if not isinstance(target, str):
+                weight += target.stat().st_size
+        if weight > PAGE_BUDGET:
+            errors.append(f"{name}: {weight} bytes with CSS and JS, over {PAGE_BUDGET}")
+        for block_id, text in page.data.items():
+            try:
+                block = json.loads(text)
+            except ValueError as error:
+                errors.append(f"{name}: data block #{block_id} is not valid JSON ({error})")
+                continue
+            if block_id == "terminal-data":
+                commands = [row[0] for row in block.get("help", [])[1:]]
+                if tuple(commands) != TERMINAL_COMMANDS:
+                    errors.append(f"{name}: terminal commands {commands}")
+                if "{cmd}" not in block.get("notFound", ""):
+                    errors.append(f"{name}: terminal 'not found' text lacks {{cmd}}")
+                if sorted(block.get("languages", {})) != sorted(LANGUAGES):
+                    errors.append(f"{name}: terminal lang targets {sorted(block.get('languages', {}))}")
+            if block_id == "pipeline-data" and len(block.get("logs", [])) != 6:
+                errors.append(f"{name}: pipeline demo has {len(block.get('logs', []))} log lines, expected 6")
+    for lang in LANGUAGES:
+        if "terminal-data" not in pages.get(DIST / lang / "index.html", Page()).data:
+            errors.append(f"{lang}/index.html: no terminal data block")
+        if "pipeline-data" not in pages.get(DIST / lang / "projects.html", Page()).data:
+            errors.append(f"{lang}/projects.html: no pipeline data block")
+
+    css = (DIST / "assets" / "style.css").read_text(encoding="utf-8")
+    if not re.search(r"@media\s*\(prefers-reduced-motion:\s*reduce\)", css):
+        errors.append("assets/style.css: no prefers-reduced-motion block")
+    for declaration in re.findall(r"animation\s*:\s*([^;}]*infinite[^;}]*)", css):
+        seconds = re.search(r"(\d*\.?\d+)(m?s)\b", declaration)
+        duration = float(seconds.group(1)) / (1000 if seconds and seconds.group(2) == "ms" else 1) if seconds else 0
+        if duration < MIN_LOOP_SECONDS:
+            errors.append(f"assets/style.css: endless animation faster than {MIN_LOOP_SECONDS}s: {declaration.strip()!r}")
+
     # Root page: immediate redirect to the English home page, canonical URL and a visible link (CHG-01)
     root = pages.get(DIST / "index.html")
     if root:
@@ -254,7 +319,7 @@ def check():
             for match in re.finditer(CSS_RESOURCE, text):
                 errors.append(f"{name}: CSS loads a resource: {match.group()!r}")
         if path in pages:
-            for match in re.finditer(OVERCLAIM, " ".join(pages[path].text)):
+            for match in re.finditer(OVERCLAIM, " ".join(pages[path].text + list(pages[path].data.values()))):
                 errors.append(f"{name}: overclaiming word {match.group()!r}")
         for label, pattern in FORBIDDEN.items():
             for match in (m for part in searched for m in re.finditer(pattern, part)):

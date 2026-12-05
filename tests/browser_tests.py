@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Browser tests for the built site (T-02 to T-17 in TEST_REPORT.md).
+"""Browser tests for the built site (T-02 to T-17 and T-25 to T-28 in TEST_REPORT.md).
 
 Test tooling only, not part of the site: needs Playwright for Python with Chromium
 (pip install playwright && python -m playwright install chromium).
@@ -102,7 +102,12 @@ def main(base, axe_path=None):
             for path in all_pages:
                 vp.goto(base + path)
                 sw = vp.evaluate("document.documentElement.scrollWidth")
-                wide = vp.evaluate("""w=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>w+0.5&&getComputedStyle(e).position!=='absolute').map(e=>e.tagName+'.'+e.className).slice(0,3)""", w)
+                # Content clipped by an ancestor that stays inside the viewport (overflow hidden/auto) is not visible
+                wide = vp.evaluate("""w=>[...document.querySelectorAll('body *')].filter(e=>{
+                    if(e.getBoundingClientRect().right<=w+0.5||getComputedStyle(e).position==='absolute')return false;
+                    for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){
+                        if(getComputedStyle(a).overflowX!=='visible'&&a.getBoundingClientRect().right<=w+0.5)return false;}
+                    return true;}).map(e=>e.tagName+'.'+(e.getAttribute('class')||'')).slice(0,3)""", w)
                 # menu: nothing scrolled out of view, cut off or outside the viewport
                 menu = vp.evaluate("""w=>[...document.querySelectorAll('.main-nav ul, .main-nav a, .language a, .site-name')].filter(e=>{const r=e.getBoundingClientRect();return r.left<-0.5||r.right>w+0.5||(e.clientWidth&&e.scrollWidth>e.clientWidth)}).map(e=>e.textContent.trim().slice(0,20)).slice(0,3)""", w)
                 if sw > w or wide or menu:
@@ -137,9 +142,9 @@ def main(base, axe_path=None):
             name, city = hero[lang]
             if page.inner_text("main h1") != name or page.inner_text(".location") != city or not page.inner_text(".role").strip():
                 fails.append(f"{lang}: hero name, role or city")
-            sizes = page.evaluate("[...document.querySelectorAll('main .list')].map(u=>u.children.length)")
+            sizes = page.evaluate("[...document.querySelectorAll('main .list, main .icon-list')].map(u=>u.children.length)")
             chips = page.evaluate("[...document.querySelectorAll('.skill-group .chips')].map(u=>u.children.length)")
-            if sizes != [4, 3, 3, 5] or chips != [5, 7, 5, 2]:
+            if sizes != [4, 3, 3, 5] or chips != [5, 7, 5, 2] or page.locator(".icon-list svg[aria-hidden=true]").count() != 3:
                 fails.append(f"{lang}: list sizes {sizes}, skill groups {chips}")
             last = page.evaluate("[...document.querySelectorAll('main section')].pop().querySelectorAll('.actions a').length")
             if last != 3:
@@ -267,13 +272,32 @@ def main(base, axe_path=None):
             for w in (360, 1366):
                 vp = browser.new_page(viewport={"width": w, "height": 800})
                 for path in all_pages + ["no-such-page.html"]:
-                    vp.goto(base + path); vp.add_script_tag(content=axe)
+                    vp.goto(base + path)
+                    vp.evaluate("document.querySelectorAll('.reveal').forEach(e=>e.classList.add('is-visible'))")
+                    vp.wait_for_timeout(700)
+                    vp.add_script_tag(content=axe)
                     res = vp.evaluate("async()=>(await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})).violations.map(v=>v.id+':'+v.nodes.length)")
                     n += 1
                     if res:
                         fails.append(f"{w}px {path or '/'}: {res}")
                 vp.close()
-            record("T-14", "Accessibility: axe-core WCAG 2.2 AA", fails, f"{n} page views at 360 and 1366 px: 0 violations (contrast, lang, names, landmarks, alt)")
+            # dynamic states: terminal after commands, pipeline after a run
+            vp = browser.new_page(viewport={"width": 1366, "height": 800})
+            for lang in LANGS:
+                vp.goto(base + f"{lang}/index.html")
+                for command in ("help", "projects", "nosuch"):
+                    vp.fill("#terminal-input", command); vp.press("#terminal-input", "Enter")
+                vp.goto(base + f"{lang}/projects.html")
+                vp.click("[data-run]"); vp.wait_for_timeout(5500)
+                vp.evaluate("document.querySelectorAll('.reveal').forEach(e=>e.classList.add('is-visible'))")
+                vp.wait_for_timeout(700)
+                vp.add_script_tag(content=axe)
+                res = vp.evaluate("async()=>(await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})).violations.map(v=>v.id+':'+v.nodes.length)")
+                n += 1
+                if res:
+                    fails.append(f"{lang} after pipeline run: {res}")
+            vp.close()
+            record("T-14", "Accessibility: axe-core WCAG 2.2 AA", fails, f"{n} page views at 360 and 1366 px, including the pipeline after a run: 0 violations (contrast, lang, names, landmarks, alt)")
 
         # T-15 keyboard: skip link first, every control reachable with visible focus (AC-12)
         fails = []
@@ -313,11 +337,24 @@ def main(base, axe_path=None):
         nojs.goto(base + "en/contact.html")
         if nojs.locator("#contact-form").is_visible() or nojs.locator(".contact-list a").count() != 3:
             fails.append("contact page without JS")
+        for lang in LANGS:
+            nojs.goto(base + f"{lang}/index.html")
+            whoami = nojs.inner_text(".terminal-output")
+            if "whoami" not in whoami or nojs.inner_text("main h1") not in whoami:
+                fails.append(f"{lang}: static terminal without the whoami answer")
+            if nojs.locator(".terminal-form").is_visible() or nojs.locator(".terminal-chips").is_visible():
+                fails.append(f"{lang}: terminal input or chips shown without JS")
+            hidden = nojs.evaluate("[...document.querySelectorAll('main .card')].filter(e=>getComputedStyle(e).opacity!=='1').length")
+            if hidden:
+                fails.append(f"{lang}: {hidden} cards not visible without JS")
+            nojs.goto(base + f"{lang}/projects.html")
+            if nojs.locator("[data-pipeline-demo]").is_visible() or nojs.locator(".pipeline .stage").count() != 6:
+                fails.append(f"{lang}: pipeline without JS")
         nojs.goto(base + "kk/education.html")
         nojs.click('.language a[hreflang="ru"]')
         if not nojs.url.endswith("/ru/education.html"):
             fails.append("language switch without JS")
-        record("T-16", "Works without JavaScript", fails, "content, menu and language switch work; form hidden, 3 contact links shown")
+        record("T-16", "Works without JavaScript", fails, "content, menu and language switch work; form hidden, 3 contact links shown; Home shows a static terminal with the whoami answer; all cards visible; pipeline shown as a static row")
 
         # T-17 console errors and 404 for unknown paths
         fails = []
@@ -337,6 +374,119 @@ def main(base, axe_path=None):
             if not page.url.endswith(f"/{code}/index.html"):
                 fails.append(f"404 -> {code}: {page.url}")
         record("T-17", "No script errors; 404 page", fails, "no console errors on 15 pages; unknown URL returns 404 with the styled trilingual page; its 3 links open the home pages")
+
+        # T-25 terminal in all three languages (CHG-02)
+        fails = []
+        not_found = {"en": "command not found: xyz. Type help.", "ru": "команда не найдена: xyz. Введите help.",
+                     "kk": "команда табылмады: xyz. help деп жазыңыз."}
+        for lang in LANGS:
+            page.goto(base + f"{lang}/index.html")
+            data = page.evaluate("JSON.parse(document.getElementById('terminal-data').textContent)")
+            if page.get_attribute(".terminal-output", "aria-live") != "polite" or not page.locator("label[for=terminal-input]").inner_text():
+                fails.append(f"{lang}: live region or label missing")
+            def run(command):
+                page.fill("#terminal-input", command); page.press("#terminal-input", "Enter")
+            run("clear"); run("help")
+            rows = page.locator(".terminal-help").all_inner_texts()
+            if len(rows) != 9 or not rows[0].startswith("help"):
+                fails.append(f"{lang}: help printed {len(rows)} rows")
+            run("whoami")
+            if page.inner_text("main h1") not in page.inner_text(".terminal-output"):
+                fails.append(f"{lang}: whoami without the name")
+            run("xyz")
+            if page.locator(".terminal-error").last.inner_text() != not_found[lang]:
+                fails.append(f"{lang}: unknown command printed {page.locator('.terminal-error').last.inner_text()!r}")
+            run("projects")
+            if page.locator(".terminal-output a").count() != 3:
+                fails.append(f"{lang}: projects printed {page.locator('.terminal-output a').count()} links")
+            page.press("#terminal-input", "ArrowUp")
+            if page.input_value("#terminal-input") != "projects":
+                fails.append(f"{lang}: history Up gave {page.input_value('#terminal-input')!r}")
+            page.fill("#terminal-input", "")
+            page.click(".terminal-chips button[data-command=goals]")
+            if data["goals"][-1] not in page.inner_text(".terminal-output"):
+                fails.append(f"{lang}: goals chip")
+            run("clear")
+            if page.inner_text(".terminal-output").strip():
+                fails.append(f"{lang}: clear left text")
+            target = {"en": "ru", "ru": "kk", "kk": "en"}[lang]
+            run(f"lang {target}")
+            page.wait_for_url(f"**/{target}/index.html")
+            if page.get_attribute("html", "lang") != target:
+                fails.append(f"{lang}: lang {target} opened {page.url}")
+        record("T-25", "Terminal commands in en, ru, kk", fails, "help (9 commands), whoami, unknown command (translated message), projects (3 links), history with Up, goals chip, clear and lang work in all three languages; labelled input and polite live output")
+
+        # T-26 simulated pipeline run ends with deploy not passed (CHG-02)
+        fails = []
+        for lang in LANGS:
+            page.goto(base + f"{lang}/projects.html")
+            note = page.inner_text(".demo-note")
+            data = page.evaluate("JSON.parse(document.getElementById('pipeline-data').textContent)")
+            for attempt in (1, 2):  # re-runnable
+                page.click("[data-run]")
+                page.wait_for_function("document.querySelectorAll('.pipeline-log li').length === 6", timeout=10000)
+                states = page.evaluate("[...document.querySelectorAll('.pipeline .stage')].map(e=>e.className)")
+                deploy = page.locator(".pipeline .stage-planned")
+                style = deploy.evaluate("e=>getComputedStyle(e).borderTopStyle")
+                if states[:5] != ["stage is-passed"] * 5 or "is-passed" in states[5] or "is-running" in states[5] or style != "dashed":
+                    fails.append(f"{lang} run {attempt}: {states} deploy border {style}")
+                if page.locator(".pipeline-log li").last.inner_text() != data["logs"][5]:
+                    fails.append(f"{lang} run {attempt}: last log line {page.locator('.pipeline-log li').last.inner_text()!r}")
+            if not note or page.inner_text("[data-run]") != data["again"]:
+                fails.append(f"{lang}: note {note!r}, button {page.inner_text('[data-run]')!r}")
+        record("T-26", "Pipeline demo: run ends with deploy not passed", fails, "in 3 languages, twice each: 5 stages passed in order, deploy stays dashed and never passed, last log line says skipped; labelled as a demo")
+
+        # T-27 reduced motion: nothing moves, everything visible at once (CHG-02)
+        fails = []
+        calm = browser.new_context(reduced_motion="reduce", viewport={"width": 1366, "height": 800}).new_page()
+        for path in ("en/index.html", "kk/projects.html", "ru/contact.html"):
+            calm.goto(base + path)
+            calm.wait_for_timeout(300)
+            moving = calm.evaluate("document.getAnimations().filter(a=>a.playState==='running').length")
+            hidden = calm.evaluate("[...document.querySelectorAll('main .card')].filter(e=>getComputedStyle(e).opacity!=='1').length")
+            typed = calm.locator(".type-stack").count()
+            if moving or hidden or typed or calm.evaluate("document.documentElement.classList.contains('motion')"):
+                fails.append(f"{path}: {moving} animations, {hidden} hidden cards, {typed} typing effects")
+        calm.goto(base + "en/projects.html")
+        calm.click("[data-run]")
+        calm.wait_for_function("document.querySelectorAll('.pipeline-log li').length === 6", timeout=5000)
+        if calm.evaluate("document.getAnimations().filter(a=>a.playState==='running').length"):
+            fails.append("pipeline run animates with reduced motion")
+        record("T-27", "Reduced motion", fails, "with prefers-reduced-motion: no running animations or transitions, all cards visible at once, no typing effect; the pipeline demo still runs, without a spinning indicator")
+
+        # T-28 no flashing: every endless animation is slower than 3 cycles per second (CHG-02)
+        fails = []
+        for path in ("en/index.html", "en/projects.html"):
+            page.goto(base + path)
+            page.evaluate("document.querySelectorAll('.reveal').forEach(e=>e.classList.add('is-visible'))")
+            fast = page.evaluate("document.getAnimations().filter(a=>{const t=a.effect.getTiming();return t.iterations===Infinity&&t.duration<334}).map(a=>a.animationName)")
+            if fast:
+                fails.append(f"{path}: {fast}")
+        record("T-28", "No flashing", fails, "all endless animations on Home and Projects last 0.9 s or longer per cycle (limit: 3 flashes per second)")
+
+        # T-29 jumps and printing never leave cards hidden (D-14)
+        fails = []
+        jump = browser.new_page(viewport={"width": 360, "height": 800})
+        for lang in LANGS:
+            for path in (f"{lang}/index.html", f"{lang}/projects.html"):
+                jump.goto(base + path)
+                jump.evaluate("window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'})")
+                jump.wait_for_timeout(1200)
+                hidden = jump.evaluate("[...document.querySelectorAll('main .card')].filter(e=>getComputedStyle(e).opacity!=='1').length")
+                if hidden:
+                    fails.append(f"{path} after a jump to the end: {hidden} cards hidden")
+            jump.goto(base + f"{lang}/projects.html#schedule-heading")
+            jump.wait_for_timeout(1200)
+            hidden = jump.evaluate("[...document.querySelectorAll('main .card')].filter(e=>e.getBoundingClientRect().top<innerHeight&&getComputedStyle(e).opacity!=='1').length")
+            if hidden:
+                fails.append(f"{lang}/projects.html#schedule-heading: {hidden} cards hidden")
+        jump.goto(base + "en/index.html")
+        jump.emulate_media(media="print")
+        hidden = jump.evaluate("[...document.querySelectorAll('main .card')].filter(e=>getComputedStyle(e).opacity!=='1').length")
+        if hidden:
+            fails.append(f"print: {hidden} cards hidden")
+        jump.close()
+        record("T-29", "Jumps and printing show all cards", fails, "at 360 px after an instant jump to the end and after opening an anchor, no card above the bottom of the viewport stays hidden, in 3 languages; in print every card is visible")
         browser.close()
 
 

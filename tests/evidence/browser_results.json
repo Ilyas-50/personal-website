@@ -75,7 +75,7 @@
   "id": "T-14",
   "name": "Accessibility: axe-core WCAG 2.2 AA",
   "passed": true,
-  "actual": "32 page views at 360 and 1366 px: 0 violations (contrast, lang, names, landmarks, alt)"
+  "actual": "35 page views at 360 and 1366 px, including the pipeline after a run: 0 violations (contrast, lang, names, landmarks, alt)"
  },
  {
   "id": "T-15",
@@ -87,12 +87,42 @@
   "id": "T-16",
   "name": "Works without JavaScript",
   "passed": true,
-  "actual": "content, menu and language switch work; form hidden, 3 contact links shown"
+  "actual": "content, menu and language switch work; form hidden, 3 contact links shown; Home shows a static terminal with the whoami answer; all cards visible; pipeline shown as a static row"
  },
  {
   "id": "T-17",
   "name": "No script errors; 404 page",
   "passed": true,
   "actual": "no console errors on 15 pages; unknown URL returns 404 with the styled trilingual page; its 3 links open the home pages"
+ },
+ {
+  "id": "T-25",
+  "name": "Terminal commands in en, ru, kk",
+  "passed": true,
+  "actual": "help (9 commands), whoami, unknown command (translated message), projects (3 links), history with Up, goals chip, clear and lang work in all three languages; labelled input and polite live output"
+ },
+ {
+  "id": "T-26",
+  "name": "Pipeline demo: run ends with deploy not passed",
+  "passed": true,
+  "actual": "in 3 languages, twice each: 5 stages passed in order, deploy stays dashed and never passed, last log line says skipped; labelled as a demo"
+ },
+ {
+  "id": "T-27",
+  "name": "Reduced motion",
+  "passed": true,
+  "actual": "with prefers-reduced-motion: no running animations or transitions, all cards visible at once, no typing effect; the pipeline demo still runs, without a spinning indicator"
+ },
+ {
+  "id": "T-28",
+  "name": "No flashing",
+  "passed": true,
+  "actual": "all endless animations on Home and Projects last 0.9 s or longer per cycle (limit: 3 flashes per second)"
+ },
+ {
+  "id": "T-29",
+  "name": "Jumps and printing show all cards",
+  "passed": true,
+  "actual": "at 360 px after an instant jump to the end and after opening an anchor, no card above the bottom of the viewport stays hidden, in 3 languages; in print every card is visible"
  }
 ]

@@ -39,6 +39,13 @@ FAULTS = (
     ("overclaiming word", HOME, END, "<p>Passionate DevOps expert</p></main>", "overclaiming word"),
     ("missing project card", "dist/en/projects.html", 'class="project-title"', 'class="title"', "x project-title"),
     ("missing Home section", HOME, "<h2>", "<h3>", "x h2"),
+    ("visible SVG", "dist/en/projects.html", '<svg class="card-art" aria-hidden="true"', '<svg class="card-art"', "without aria-hidden"),
+    ("fast endless animation", "dist/assets/style.css", None, "\n.x { animation: blink 0.2s infinite; }\n", "endless animation faster"),
+    ("no reduced-motion block", "dist/assets/style.css", "@media (prefers-reduced-motion: reduce)", "@media (min-width: 1px)", "no prefers-reduced-motion"),
+    ("page over 500 KB", HOME, END, "<!--" + " " * 520000 + "--></main>", "over 512000"),
+    ("pipeline log missing", "dist/en/projects.html", ',"[demo] deploy: planned, not built yet, skipped"', '', "pipeline demo has"),
+    ("terminal command missing", HOME, '["clear",', '["cls",', "terminal commands"),
+    ("secret in terminal data", HOME, '"prompt":"', '"prompt":"glpat-aaaaaaaaaaaaaaaaaaaa ', "possible token"),
     ("wrong canonical", "dist/index.html", 'personal-website/en/index.html"', 'personal-website/ru/index.html"', "canonical is"),
 )
 
