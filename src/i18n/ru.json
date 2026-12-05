@@ -27,11 +27,24 @@
     "pipeline": "Пайплайн и инструменты",
     "repository": "Репозиторий",
     "achievement": "Достижение",
-    "activities": "Активности"
+    "activities": "Активности",
+    "skills": "Навыки и инструменты",
+    "planned": "в планах"
   },
   "intro": "Я Елубаев Ильяс, студент КБТУ по программе «Вычислительная техника и программное обеспечение». Интересуюсь DevOps, Linux и Docker.",
   "hobbies": "Практикую DevOps, Linux и Docker в собственном пет-проекте.",
   "plans": "Моя цель — работать DevOps-инженером.",
+  "skills": [
+    "Linux",
+    "Docker",
+    "GitLab CI",
+    "SonarQube",
+    "Nexus",
+    "HashiCorp Vault",
+    "Python",
+    "Flask",
+    "PostgreSQL"
+  ],
   "university": "Казахстанско-Британский технический университет (КБТУ), Школа информационных технологий и инженерии. Вычислительная техника и программное обеспечение, 2024–2028 (ожидаемый выпуск).",
   "school": "Гимназия № 144, Алматы",
   "subjects": [
@@ -58,6 +71,26 @@
   "project_name": "devops-api",
   "project": "Учебный проект с небольшим REST API (Python, Flask, PostgreSQL). Главное в нём — путь кода от коммита до Docker-образа в приватном registry. Работает локально на моём ноутбуке (WSL2).",
   "pipeline": "GitLab CI с собственным раннером: линтер, тесты, Quality Gate в SonarQube, сборка, публикация в Nexus. Пароль базы данных хранится в HashiCorp Vault. Стадия деплоя запланирована, но ещё не сделана.",
+  "stages": [
+    {
+      "name": "линтер"
+    },
+    {
+      "name": "тесты"
+    },
+    {
+      "name": "Quality Gate",
+      "tool": "SonarQube"
+    },
+    {
+      "name": "сборка"
+    },
+    {
+      "name": "публикация",
+      "tool": "Nexus"
+    }
+  ],
+  "deploy": "деплой",
   "achievement": "Третье место в Agentic Football Cup — чемпионате по созданию ИИ футбольных агентов (Halyk × AWS), Halyk OIY Tech 2026.",
   "activities": [
     "devops-api",

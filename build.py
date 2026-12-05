@@ -79,6 +79,17 @@ def list_items(values, indent=8):
     return "\n".join(f"{' ' * indent}<li>{escape(item)}</li>" for item in values)
 
 
+def stage_items(text):
+    """CI/CD stages as list items; the deploy stage is marked as planned, not built (FR-12)."""
+    rows = []
+    for stage in text["stages"]:
+        tool = f'<span class="stage-tool">{escape(stage["tool"])}</span>' if "tool" in stage else ""
+        rows.append(f'        <li class="stage"><span class="stage-name">{escape(stage["name"])}</span>{tool}</li>')
+    rows.append(f'        <li class="stage stage-planned"><span class="stage-name">{escape(text["deploy"])}</span>'
+                f'<span class="stage-status">{escape(text["ui"]["planned"])}</span></li>')
+    return "\n".join(rows)
+
+
 def page_values(text):
     """Escaped template values: "nav.home" becomes $nav_home."""
     values = {key.replace(".", "_"): escape(value) for key, value in flatten(text).items()}
@@ -87,6 +98,7 @@ def page_values(text):
     for key, value in text.items():
         if isinstance(value, list) and all(isinstance(item, str) for item in value):
             values[f"{key}_items"] = list_items(value)
+    values["stage_items"] = stage_items(text)
     links = ((f"mailto:{EMAIL}", values["contact_email"], EMAIL),
              (f"https://{GITLAB}", values["contact_gitlab"], GITLAB),
              (f"https://{LINKEDIN}", values["contact_linkedin"], LINKEDIN))

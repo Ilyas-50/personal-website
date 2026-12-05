@@ -27,11 +27,24 @@
     "pipeline": "Pipeline and tools",
     "repository": "Repository",
     "achievement": "Achievement",
-    "activities": "Activities"
+    "activities": "Activities",
+    "skills": "Skills and tools",
+    "planned": "planned"
   },
   "intro": "I am Yelubayev Ilyas, a Computer Systems and Software student at KBTU. I am interested in DevOps, Linux and Docker.",
   "hobbies": "I practise DevOps, Linux and Docker in my own pet project.",
   "plans": "My goal is to work as a DevOps engineer.",
+  "skills": [
+    "Linux",
+    "Docker",
+    "GitLab CI",
+    "SonarQube",
+    "Nexus",
+    "HashiCorp Vault",
+    "Python",
+    "Flask",
+    "PostgreSQL"
+  ],
   "university": "Kazakh-British Technical University (KBTU), School of Information Technology and Engineering. Computer Systems and Software, 2024–2028 (expected).",
   "school": "Gymnasium No. 144, Almaty",
   "subjects": [
@@ -58,6 +71,26 @@
   "project_name": "devops-api",
   "project": "A learning project with a small REST API (Python, Flask, PostgreSQL). The focus is the path of code from commit to a Docker image in a private registry. It runs locally on my laptop (WSL2).",
   "pipeline": "GitLab CI with my own runner: lint, test, SonarQube quality gate, build, publish to Nexus. The database password is kept in HashiCorp Vault. A deployment stage is planned, not yet built.",
+  "stages": [
+    {
+      "name": "lint"
+    },
+    {
+      "name": "test"
+    },
+    {
+      "name": "quality gate",
+      "tool": "SonarQube"
+    },
+    {
+      "name": "build"
+    },
+    {
+      "name": "publish",
+      "tool": "Nexus"
+    }
+  ],
+  "deploy": "deploy",
   "achievement": "Third place at the Agentic Football Cup, an AI football agents championship (Halyk × AWS), Halyk OIY Tech 2026.",
   "activities": [
     "devops-api",

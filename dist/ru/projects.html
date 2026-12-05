@@ -34,7 +34,15 @@
     <section class="card">
       <h2>Проект: devops-api</h2>
       <p>Учебный проект с небольшим REST API (Python, Flask, PostgreSQL). Главное в нём — путь кода от коммита до Docker-образа в приватном registry. Работает локально на моём ноутбуке (WSL2).</p>
-      <h3>Пайплайн и инструменты</h3>
+      <h3 id="pipeline-heading">Пайплайн и инструменты</h3>
+      <ol class="pipeline" aria-labelledby="pipeline-heading">
+        <li class="stage"><span class="stage-name">линтер</span></li>
+        <li class="stage"><span class="stage-name">тесты</span></li>
+        <li class="stage"><span class="stage-name">Quality Gate</span><span class="stage-tool">SonarQube</span></li>
+        <li class="stage"><span class="stage-name">сборка</span></li>
+        <li class="stage"><span class="stage-name">публикация</span><span class="stage-tool">Nexus</span></li>
+        <li class="stage stage-planned"><span class="stage-name">деплой</span><span class="stage-status">в планах</span></li>
+      </ol>
       <p>GitLab CI с собственным раннером: линтер, тесты, Quality Gate в SonarQube, сборка, публикация в Nexus. Пароль базы данных хранится в HashiCorp Vault. Стадия деплоя запланирована, но ещё не сделана.</p>
       <h3>Репозиторий</h3>
       <p><a class="action" href="https://gitlab.com/ilyasworkspace50/cicd-pet-project">gitlab.com/ilyasworkspace50/cicd-pet-project</a></p>

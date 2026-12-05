@@ -34,7 +34,15 @@
     <section class="card">
       <h2>Жоба: devops-api</h2>
       <p>Шағын REST API (Python, Flask, PostgreSQL) бар оқу жобасы. Негізгі мақсаты — кодтың коммиттен жабық registry-дегі Docker образына дейінгі жолы. Ноутбугімде (WSL2) жергілікті түрде жұмыс істейді.</p>
-      <h3>Пайплайн және құралдар</h3>
+      <h3 id="pipeline-heading">Пайплайн және құралдар</h3>
+      <ol class="pipeline" aria-labelledby="pipeline-heading">
+        <li class="stage"><span class="stage-name">линтер</span></li>
+        <li class="stage"><span class="stage-name">тестілер</span></li>
+        <li class="stage"><span class="stage-name">Quality Gate</span><span class="stage-tool">SonarQube</span></li>
+        <li class="stage"><span class="stage-name">жинау</span></li>
+        <li class="stage"><span class="stage-name">жариялау</span><span class="stage-tool">Nexus</span></li>
+        <li class="stage stage-planned"><span class="stage-name">деплой</span><span class="stage-status">жоспарда</span></li>
+      </ol>
       <p>Өз раннерім бар GitLab CI: линтер, тестілер, SonarQube Quality Gate, жинау, Nexus-қа жариялау. Дерекқор құпиясөзі HashiCorp Vault-та сақталады. Деплой кезеңі жоспарда, әлі жасалған жоқ.</p>
       <h3>Репозиторий</h3>
       <p><a class="action" href="https://gitlab.com/ilyasworkspace50/cicd-pet-project">gitlab.com/ilyasworkspace50/cicd-pet-project</a></p>
