@@ -127,9 +127,9 @@ def build_page(lang, page, text, data):
             target, ' aria-current="page"' if key == page else "", values["nav_" + key])
         for key, target in PAGES.items())
     values["language_links"] = "\n".join(
-        '          <li><a href="../{0}/{1}" lang="{0}" hreflang="{0}"{2}>{3}</a></li>'.format(
+        '          <li><a href="../{0}/{1}" lang="{0}" hreflang="{0}" aria-label="{3}, {4}"{2}>{3}</a></li>'.format(
             code, filename, ' aria-current="true"' if code == lang else "",
-            escape(data[code]["language"]["code"]))
+            escape(data[code]["language"]["code"]), escape(data[code]["language"]["name"]))
         for code in SWITCH_ORDER)
     values["content"] = render(f"{page}.html", values).rstrip()
     values["scripts"] = '  <script src="../assets/form.js" defer></script>\n' if page == "contact" else ""
