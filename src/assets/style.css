@@ -156,8 +156,6 @@ main:focus { outline: none; }
 }
 .grid { display: grid; gap: 1.25rem; align-items: start; margin-bottom: 1.25rem; }
 .grid > * { margin: 0; }
-.cards { display: grid; gap: 1.25rem; margin-bottom: 1.25rem; }
-.cards .card { margin: 0; }
 .label {
   margin-bottom: 0.25rem;
   font-family: var(--mono);
@@ -249,7 +247,6 @@ textarea { resize: vertical; }
   .band { padding: 2.5rem 0; }
   .hero { padding: 3.5rem 0; }
   .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card { padding: 1.5rem; }
   .subjects { columns: 2; column-gap: 2.5rem; }
   .subjects li { break-inside: avoid; }
@@ -346,4 +343,22 @@ textarea { resize: vertical; }
     color: var(--muted, #475569);
     font-family: var(--sans, sans-serif);
   }
+}
+
+/* Cards: no extra space above the first or below the last element */
+.card > :first-child { margin-top: 0; }
+.card > :last-child { margin-bottom: 0; }
+
+/* Home: compact contact buttons on the dark hero */
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.button-on-ink { border-color: #3d4f6d; background: transparent; color: var(--on-ink); }
+.button-on-ink:hover, .button-on-ink:focus-visible { border-color: var(--accent-on-ink); background: rgba(45, 212, 191, 0.1); }
+
+/* Home: cards keep their own height; the project sits beside the two short cards */
+.home-grid { display: grid; gap: 1.25rem; align-items: start; margin-bottom: 1.25rem; }
+.home-grid .card { margin: 0; }
+@media (min-width: 48rem) {
+  .home-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .home-grid .feature { grid-row: span 2; }
+  .hero h1 { font-size: 2.6rem; }
 }

@@ -106,6 +106,9 @@ def page_values(text):
                       f'<span class="contact-value">{shown}</span></a></li>'
                       for url, label, shown in links)
     values["contact_links"] = f'        <ul class="contact-list">\n{items}\n        </ul>'
+    buttons = "\n".join(f'          <li><a class="button button-on-ink" href="{url}">{label}</a></li>'
+                        for url, label, _ in links)
+    values["contact_buttons"] = f'        <ul class="actions">\n{buttons}\n        </ul>'
     return values
 
 
