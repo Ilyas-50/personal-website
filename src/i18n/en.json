@@ -1,0 +1,75 @@
+{
+  "name": "Yelubayev Ilyas",
+  "nav": {
+    "home": "Home",
+    "education": "Education",
+    "projects": "Projects and activities",
+    "contact": "Contact",
+    "privacy": "Privacy"
+  },
+  "description": "Personal website of Yelubayev Ilyas, a KBTU student interested in DevOps.",
+  "ui": {
+    "skip": "Skip to content",
+    "nav_label": "Main navigation",
+    "language_label": "Language",
+    "choose_language": "Choose a language",
+    "interests": "Interests and hobbies",
+    "featured": "Featured project",
+    "plans": "Future plans",
+    "university": "University",
+    "school": "School",
+    "subjects": "Completed subjects",
+    "project": "Project",
+    "pipeline": "Pipeline and tools",
+    "repository": "Repository",
+    "achievement": "Achievement",
+    "activities": "Activities"
+  },
+  "intro": "I am Yelubayev Ilyas, a Computer Systems and Software student at KBTU. I am interested in DevOps, Linux and Docker.",
+  "hobbies": "I practise DevOps, Linux and Docker in my own pet project.",
+  "plans": "My goal is to work as a DevOps engineer.",
+  "university": "Kazakh-British Technical University (KBTU), School of Information Technology and Engineering. Computer Systems and Software, 2024–2028 (expected).",
+  "school": "Gymnasium No. 144, Almaty",
+  "subjects": [
+    "Foreign Language (English, B2)",
+    "Information and Communication Technologies",
+    "Calculus 1 and 2",
+    "Linear Algebra for Engineers",
+    "Social and Political Knowledge",
+    "Programming Principles 1 and 2",
+    "Discrete Structures",
+    "History of Kazakhstan",
+    "Algorithms and Data Structures",
+    "Databases",
+    "General Kazakh Language 2",
+    "Statistics",
+    "Physics 1",
+    "Physical Education",
+    "Web Development",
+    "Academic Kazakh Language",
+    "Object-Oriented Programming and Design",
+    "Operating Systems and System Programming",
+    "Networks and Telecommunications"
+  ],
+  "project": "devops-api: a learning project with a small REST API (Python, Flask, PostgreSQL). The focus is the path of code from commit to a Docker image in a private registry. It runs locally on my laptop (WSL2).",
+  "pipeline": "GitLab CI with my own runner: lint, test, SonarQube quality gate, build, publish to Nexus. The database password is kept in HashiCorp Vault. A deployment stage is planned, not yet built.",
+  "achievement": "Third place at the Agentic Football Cup, an AI football agents championship (Halyk × AWS), Halyk OIY Tech 2026.",
+  "contact": {
+    "email": "E-mail",
+    "gitlab": "GitLab",
+    "linkedin": "LinkedIn",
+    "name": "Name",
+    "message": "Message",
+    "submit": "Open in e-mail app",
+    "error_name": "Enter your name (1–60 characters).",
+    "error_message": "Enter a message (10–1000 characters)."
+  },
+  "privacy": {
+    "text": "This site has no accounts, analytics or database and does not store form input: the form opens your e-mail application. The hosting provider may keep server logs.",
+    "questions": "Questions:"
+  },
+  "not_found": {
+    "title": "Page not found.",
+    "home": "Go to the home page."
+  }
+}
