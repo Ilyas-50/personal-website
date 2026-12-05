@@ -18,7 +18,9 @@ three languages, then recreates `dist/`. If a check fails, `dist/` is left uncha
 
     python -m http.server 8000 --directory dist
 
-Then open <http://localhost:8000/>. All pages use relative links and work this way. Only
+Then open <http://localhost:8000/>: the root page opens the English home page at once
+(`meta refresh`, no JavaScript); Kazakh and Russian are one click away in the header.
+All pages use relative links and work this way. Only
 `404.html` links to `/personal-website/...`, the path of the live site, so its links work on
 GitHub Pages and not in this preview.
 
@@ -27,7 +29,8 @@ GitHub Pages and not in this preview.
     python tests/check_site.py
 
 Checks every local link and asset under `/personal-website/`, `lang`, title and description,
-placeholders, forbidden personal data and internal hostnames (in text, attributes and comments),
+placeholders, the root redirect and canonical URL, the Home sections and project cards,
+overclaiming words, forbidden personal data and internal hostnames (in text, attributes and comments),
 CSS resource loading, language-switch targets and translation keys. Browser tests and the results are
 in `tests/` (`fault_injection.py` plants faults in a copy to confirm that the checker reports them. `browser_tests.py` needs Playwright; see `tests/TEST_REPORT.md`).
 
@@ -37,8 +40,10 @@ in `tests/` (`fault_injection.py` plants faults in a copy to confirm that the ch
 2. Run `python build.py`.
 3. Commit the source and `dist/` together.
 
-E-mail and profile links are constants at the top of `build.py`. The lists (`skills`,
-`activities`, `subjects`, `stages`) are in `src/i18n/`, so a change to a list must be made in all
+E-mail and profile links are constants at the top of `build.py`. The lists (`interests`,
+`current`, `skill_groups`, `beyond`, `goals`, `server.features`, `server.tools`, `schedule.tools`,
+`activities`, `subjects`, `stages`) are in `src/i18n/`. Any list of strings, at any depth, is
+available in templates as `$<path>_items`, for example `$server_features_items`. A change to a list must be made in all
 three files, including proper names that are not translated.
 
 ## Deploy (GitHub Pages)

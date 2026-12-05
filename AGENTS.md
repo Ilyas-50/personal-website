@@ -2,7 +2,7 @@
 
 ## Scope
 
-Static trilingual personal website: root language selector, `/en/`, `/ru/`, `/kk/` with
+Static trilingual personal website: root page that redirects to `/en/` (CHG-01), `/en/`, `/ru/`, `/kk/` with
 `index`, `education`, `projects`, `contact`, `privacy`, and `404.html`. Hosting: GitHub Pages at
 <https://ilyas-50.github.io/personal-website/>; pushing to `main` publishes the committed `dist/`.
 
