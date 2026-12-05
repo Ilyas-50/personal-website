@@ -89,18 +89,20 @@ def main(base, axe_path=None):
             for path in [""] + all_pages:
                 vp.goto(base + path)
                 sw = vp.evaluate("document.documentElement.scrollWidth")
-                wide = vp.evaluate("""w=>[...document.querySelectorAll('body *')].filter(e=>!e.closest('.main-nav ul')&&e.getBoundingClientRect().right>w+0.5&&getComputedStyle(e).position!=='absolute').map(e=>e.tagName+'.'+e.className).slice(0,3)""", w)
-                if sw > w or wide:
-                    fails.append(f"{w}px {path or '/'}: scrollWidth {sw} {wide}")
+                wide = vp.evaluate("""w=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>w+0.5&&getComputedStyle(e).position!=='absolute').map(e=>e.tagName+'.'+e.className).slice(0,3)""", w)
+                # menu: nothing scrolled out of view, cut off or outside the viewport
+                menu = vp.evaluate("""w=>[...document.querySelectorAll('.main-nav ul, .main-nav a, .language a, .site-name')].filter(e=>{const r=e.getBoundingClientRect();return r.left<-0.5||r.right>w+0.5||(e.clientWidth&&e.scrollWidth>e.clientWidth)}).map(e=>e.textContent.trim().slice(0,20)).slice(0,3)""", w)
+                if sw > w or wide or menu:
+                    fails.append(f"{w}px {path or '/'}: scrollWidth {sw} {wide} clipped {menu}")
             vp.close()
-        record("T-05", "Responsive layout 320/360/768/1366 px", fails, f"{len(WIDTHS) * 16} page views: no horizontal scrolling, no element past the viewport")
+        record("T-05", "Responsive layout 320/360/768/1366 px", fails, f"{len(WIDTHS) * 16} page views: no horizontal scrolling, no element past the viewport, no clipped menu item")
 
         # T-06 touch targets >= 44 px, body text >= 16 px (NFR-02)
         fails = []
         vp = browser.new_page(viewport={"width": 360, "height": 800})
         for path in [""] + all_pages:
             vp.goto(base + path)
-            small = vp.evaluate("""[...document.querySelectorAll('a,button,input,textarea')].filter(e=>e.offsetParent&&!e.closest('p:not(:has(.button))')&&!e.classList.contains('skip-link')).map(e=>{const r=e.getBoundingClientRect();return [e.textContent.trim().slice(0,15),Math.round(r.width),Math.round(r.height)]}).filter(x=>x[1]<44||x[2]<44)""")
+            small = vp.evaluate("""[...document.querySelectorAll('a,button,input,textarea')].filter(e=>e.offsetParent&&!e.matches('p a:not(.button)')&&!e.classList.contains('skip-link')).map(e=>{const r=e.getBoundingClientRect();return [e.textContent.trim().slice(0,15),Math.round(r.width),Math.round(r.height)]}).filter(x=>x[1]<44||x[2]<44)""")
             size = vp.evaluate("parseFloat(getComputedStyle(document.body).fontSize)")
             if small or size < 16:
                 fails.append(f"{path or '/'}: {small} body {size}px")
