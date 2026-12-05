@@ -27,22 +27,22 @@ Evidence: files in `tests/evidence/`; `browser_results.json` holds the output of
 
 | ID | Requirement / AC | Steps | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|---|
-| T-01 | FR-03, NFR-04, NFR-05, AC-02, AC-06, AC-08, CHG-01 | Run `tests/check_site.py` on `dist/` | All local links and assets resolve under `/personal-website/`; html `lang` matches folder; title, meta description, one h1 and skip link on every page; no placeholders, forbidden data or broken UTF-8; i18n keys equal. CHG-01: root redirect (meta refresh 0, canonical, visible link); 6 Home sections, 4 skill groups, 4 lists; 3 project cards; no overclaiming words | First run: 4 broken links in `404.html` (D-13). After fix: 0 problems. Re-run at `11a75e4` (CHG-01): 17 pages, 0 problems | Fail, then Pass after D-13 fix; Pass at `11a75e4` | Console output; commits `38adeb4`, `2fdb732`, `11a75e4` |
+| T-01 | FR-03, NFR-04, NFR-05, AC-02, AC-06, AC-08, CHG-01, CHG-02 | Run `tests/check_site.py` on `dist/` | All local links and assets resolve under `/personal-website/`; html `lang` matches folder; title, meta description, one h1 and skip link on every page; no placeholders, forbidden data or broken UTF-8; i18n keys equal. CHG-01: root redirect, Home sections, project cards, no overclaiming. CHG-02: every `<svg>` aria-hidden; page + CSS + JS ≤ 500 KB; terminal and pipeline data blocks complete (script text scanned too); reduced-motion block; no endless animation under 0.5 s | First run: 4 broken links in `404.html` (D-13). After fix: 0 problems. Re-run at `efaa6ea` (CHG-02): 17 pages, 0 problems; largest page 48.7 KB with CSS and JS | Pass at `efaa6ea` | Console output |
 | T-02 | FR-01, AC-04 | From each of 15 pages click each of 5 menu items | Correct page opens in 1 click; current item has `aria-current` | 75 clicks, all correct | Pass | browser_results.json |
 | T-03 | FR-02, AC-01 | From each of 15 pages switch to each other language | Same page opens; `html lang` changes | 30 switches, all correct | Pass | browser_results.json |
 | T-04 | CHG-01 Part A, FR-02 | Open the root URL with JavaScript on and off; read the root page source | `en/index.html` opens at once; meta refresh `0; url=en/index.html`; `rel="canonical"` to the English home page; visible fallback links to en, kk, ru | As expected with and without JavaScript. Checked against a copy without the redirect: the test fails there, as it should | Pass | browser_results.json |
-| T-05 | NFR-01, AC-11 | Open 15 language pages at 320, 360, 768, 1366 px (the root page now redirects; T-04) | No horizontal scrolling; no element past the viewport; no menu item clipped or scrolled out of view | 60 page views, none, including the new Home sections and project cards | Pass | browser_results.json |
+| T-05 | NFR-01, AC-11 | Open 15 language pages at 320, 360, 768, 1366 px | No horizontal scrolling; no element past the viewport (decoration clipped inside the viewport excepted); no menu item clipped | 60 page views, none, including the terminal and the illustrations. The first CHG-02 run flagged the hero network drawing, which the hero clips; the test now ignores clipped content, and a planted 900 px element still fails it | Pass | browser_results.json |
 | T-06 | NFR-02 | Measure controls and body text at 360 px | Buttons, menu, form controls ≥ 44×44 px; body text ≥ 16 px | All met, now including the name input and message box, which the earlier version of this test skipped (inline links inside sentences are excepted, WCAG 2.5.8) | Pass | browser_results.json |
-| T-07 | FR-04, AC-03, CHG-01 Part C | Read Home in 3 languages | Name, role line, city; sections About me, Currently working on, Skills and tools, Beyond technology, Goals, Contact in this order; 4 interests, 3 current items, 4 skill groups (5/7/5/2 tools), 3 hobbies, 5 goals; 3 contact buttons in the last section | As expected in en, ru and kk | Pass | browser_results.json |
+| T-07 | FR-04, AC-03, CHG-01 Part C | Read Home in 3 languages | Name, role line, city; sections About me, Currently working on, Skills and tools, Beyond technology, Goals, Contact in this order; 4 interests, 3 current items, 4 skill groups (5/7/5/2 tools), 3 hobbies with decorative icons, 5 goals; 3 contact buttons in the last section | As expected in en, ru and kk | Pass | browser_results.json |
 | T-08 | FR-05, AC-05, AC-06 | Read Education in 3 languages | KBTU, major, 2024–2028, Gymnasium No. 144, 19 subjects; no grades or GPA | All present; 19 subjects each; no grade-like text | Pass | browser_results.json |
 | T-09 | FR-06, FR-07, FR-12, AC-07, AC-08, CHG-01 | Read Projects in 3 languages | 3 project cards (devops-api, home Linux server with 5 items, schedule monitoring with Playwright); 5 built stages plus deploy marked planned; GitLab CI, SonarQube, Nexus, Vault; repository link; activities include the KBTU Startup Club; no deployment claim | As expected | Pass | browser_results.json |
 | T-10 | FR-10, AC-09 | Submit empty form in en, ru, kk | Both messages in page language; focus to Name; no e-mail opens | As expected | Pass | local_ru_form_empty_*.png |
 | T-11 | FR-10 | Submit name 61 chars; message 1001 and 5 chars; blank name; then 60/1000 and 1/10 chars | Invalid inputs rejected with message; boundary values accepted | As expected. Length hints visible before submitting; errors clear once fields are corrected | Pass | browser_results.json |
 | T-12 | FR-10, AC-10 | Submit valid input in en, kk (Kazakh letters), ru (two lines) | `mailto:` to the author, subject = name, body = message + name, correctly encoded | Captured `mailto:` URL correct in all 3. Hint "If no e-mail app opened" with the address shown after submitting | Pass | browser_results.json |
 | T-13 | FR-09, AC-13 | On 15 pages click footer Privacy link | Privacy page in the same language | All 15 correct | Pass | browser_results.json |
-| T-14 | NFR-03 | axe-core on 15 language pages and the 404 page at 360 and 1366 px | 0 WCAG 2.2 AA violations (contrast, lang, names, landmarks, alt) | 32 page views, 0 violations | Pass | browser_results.json |
+| T-14 | NFR-03 | axe-core on 15 language pages and the 404 page at 360 and 1366 px after all sections are revealed; again on Home after terminal commands and on Projects after a pipeline run, in 3 languages | 0 WCAG 2.2 AA violations | 35 page views, 0 violations | Pass | browser_results.json |
 | T-15 | NFR-03, AC-12 | Keyboard only on 15 pages: Tab, Enter on skip link, Tab through all | Skip link first and visible; Enter moves focus to main; every control reached with visible outline | As expected (3 px outline) | Pass (see note) | local_skip_link_focus_360.png |
-| T-16 | NFR-08 | JavaScript disabled: open 15 pages, contact page, switch language | Content, menu, language switch work; form hidden; contact links shown | As expected | Pass | browser_results.json |
+| T-16 | NFR-08 | JavaScript disabled: open 15 pages, Home, Projects, Contact; switch language | Content, menu, language switch work; contact form hidden, links shown; Home shows a static terminal with the whoami answer, no input or chips; all cards visible; pipeline as a static row without the demo | As expected | Pass | browser_results.json |
 | T-17 | FR-11, AC-16 | Local: console on 15 pages; open unknown URL; click 3 links | No console errors; status 404; styled trilingual page; links open home pages | As expected | Pass | local_404_after_fix_*.png |
 | T-18 | Checker reliability | Run `tests/fault_injection.py`: plant 23 faults one at a time in a copy (phone, birth date, GPA, token, password, private IP, other e-mail, wrong lang, placeholder, broken link, missing description, missing key, phone in an attribute, private IP in a comment, internal hostname, service with a port, CSS import, wrong language link, delayed root redirect, overclaiming word, missing project card, missing Home section, wrong canonical) and run T-01 | Every fault reported, exit code 1 | 23 of 23 reported | Pass | `tests/fault_injection.py` |
 | T-19 | NFR-07, AC-15 (local part) | Change one string in `ru.json` in a copy, run `build.py` | Change appears in `ru/index.html` only; checker clean | As expected | Pass | Console output |
@@ -50,12 +50,17 @@ Evidence: files in `tests/evidence/`; `browser_results.json` holds the output of
 | T-21 | NFR-05, AC-14 | Live: open `http://ilyas-50.github.io/personal-website/kk/education.html` | Redirect to `https://` and the page loads without warning | Landed on the `https://` URL, page shown | Pass | live_kk_education_after_http_redirect.jpg |
 | T-22 | FR-11, AC-16 | Live: open `/personal-website/en/no-such-page.html` | Status 404; styled trilingual page; links to the 3 home pages | Status 404, but page unstyled and its links point to `/kk/index.html` etc. outside the site | Fail (D-13); re-test after push | live_404_before_fix_D-13.jpg |
 | T-23 | FR-03, AC-02 | Live: read `kk/education.html` and `ru/index.html` | Kazakh letters (Ә Қ Ө Ұ Ү І …) and Cyrillic display; `lang="kk"` | Letters present and rendered; lang kk | Pass | live_kk_education_after_http_redirect.jpg |
+| T-25 | CHG-02 feature A | Terminal in en, ru, kk: clear, help, whoami, xyz, projects, Up arrow, goals chip, clear, lang | 9 help rows; name in whoami; translated "command not found"; 3 project links; history; goals answer; empty after clear; lang opens Home in the target language; labelled input; polite live output | As expected in all three languages | Pass | browser_results.json, CHG-02_home_*.png |
+| T-26 | CHG-02 feature B | Projects in en, ru, kk: Run pipeline twice | Stages pass in order; deploy stays dashed and never passed; last log line is the translated "planned, not built yet, skipped"; demo label shown; button reads "Run again" | As expected, both runs, all languages | Pass | browser_results.json, CHG-02_projects_*.png |
+| T-27 | CHG-02, reduced motion | `prefers-reduced-motion: reduce`: open Home, Projects, Contact; run the pipeline | No running animations or transitions; all cards visible at once; no typing effect; pipeline runs without a spinning indicator | As expected | Pass | browser_results.json |
+| T-28 | CHG-02, flashing (WCAG 2.3.1) | List endless animations on Home and Projects | Every cycle ≥ 0.334 s (≤ 3 per second) | Shortest 0.9 s (spinner); blinks and pulses 1–6 s | Pass | browser_results.json |
+| T-29 | CHG-02, D-14 | 360 px: instant jump to the end of Home and Projects; open `projects.html#schedule-heading`; print emulation | No card above the bottom of the viewport stays hidden; all cards visible in print | Failed on the first CHG-02 build (D-14); passes after the fix | Fail, then Pass | browser_results.json |
 | T-24 | NFR-08 (compatibility) | Run T-02 to T-17 in Chromium 158; T-20 to T-23 in the desktop app browser | Works in current browsers | Works in both Chromium-based browsers | Partial pass: Firefox, Safari and Edge not tested | — |
 
-**Summary:** 24 tests. Local tests T-01 to T-19 all pass at `11a75e4`, including the
-CHG-01 checks. Live tests T-20 to T-23 are from before CHG-01: T-22 (live 404 page) failed because
-of D-13, fixed in `2fdb732`. None of the live tests has been repeated, because CHG-01 is not pushed
-yet; see section 5.
+**Summary:** 29 tests. Local tests T-01 to T-19 and T-25 to T-29 pass at `efaa6ea` (CHG-02):
+`check_site.py` 0 problems, `fault_injection.py` 30 of 30 faults reported, browser tests 21 of 21.
+Live tests T-20 to T-23 are from before CHG-01 and CHG-02 and have not been repeated, because
+neither change is pushed yet; see section 5.
 
 **Test-script correction (not a site defect):** the first run of T-15 reported that 1–2 controls
 per page were not reached by Tab. The script identified elements by the start of their HTML,
@@ -69,6 +74,16 @@ counted once. The script now marks each focused element; the site was not change
 | A | Root URL opens the English home page (meta refresh 0, canonical, visible fallback) | T-01, T-04, T-18 | Pass locally; live check pending push |
 | B | New facts in en, ru, kk; no overclaiming words | T-01 (keys, tone), T-07, T-09, T-18 | Pass; wording needs the author's proofreading |
 | C | Home: role line, city, About me, Currently working on, Skills by group, Beyond technology, Goals, contact buttons; Projects: three cards | T-01, T-05, T-06, T-07, T-09, T-14, T-15 | Pass |
+
+## 2b. Change request CHG-02
+
+| Item | Change | Tests | Result |
+|---|---|---|---|
+| Fact | 3rd-year student (enrolled 2024, expected 2028) in en, ru, kk | T-01, T-07 | Pass |
+| Feature A | Interactive terminal in the Home hero; static whoami without JS | T-14, T-15, T-16, T-25 | Pass |
+| Feature B | Simulated pipeline run, labelled as a demo; deploy never passes | T-14, T-16, T-26 | Pass |
+| Illustrations | Inline SVG: hero network, three project drawings, three hobby icons, all aria-hidden | T-01, T-05, T-07, T-14 | Pass |
+| Motion | Scroll reveal, card hover, nav underline, typed role line, staggered tags; reduced motion; no flashing | T-27, T-28, T-29 | Pass after D-14 |
 
 ## 3. Traceability: acceptance criteria → tests
 
@@ -97,10 +112,13 @@ counted once. The script now marks each focused element; the site was not change
 |---|---|---|---|---|---|---|
 | D-13 | T-01, T-22 | On the live site the 404 page has no styles and its three home links lead to `https://ilyas-50.github.io/kk/index.html` etc., which do not exist | The site is a GitHub Pages project site under `/personal-website/`, but `build.py` wrote root-relative paths (`/assets/style.css`, `/<lang>/index.html`) for the 404 page, which was designed for a site at the domain root (Vercel) | `build.py` has `SITE_BASE = "/personal-website/"` and uses it for the 404 page's stylesheet and links | `2fdb732` | T-01 and T-17 pass locally. T-22 on the live site: pending the author's push |
 
+| D-14 | T-29, screenshot review | After an instant jump (anchor link, find in page, full-page capture) cards in between stayed invisible; printing showed them blank | The scroll reveal only showed cards that crossed the viewport; a jump passes cards without an intersection event, and print kept the hidden state | `motion.js` also reveals every card above the bottom of the viewport on scroll, on hashchange and before printing; print CSS shows all cards without transition | `f1ce3a2` | T-29 passes; it fails on the build before the fix |
+
 D-01 to D-12 are the design defects from the visual review, fixed earlier.
 
 ## 5. Remaining manual tests (second person)
 
+1. **After pushing CHG-02:** try the terminal and the pipeline demo on a real phone (on-screen keyboard, chips, scrolling inside the terminal) and with a screen reader (NVDA or VoiceOver: announcements of terminal answers and of the pipeline log); check that the animations feel calm and that Windows "Show animations" off, or iOS "Reduce motion", stops them.
 1. **After pushing CHG-01:** open <https://ilyas-50.github.io/personal-website/> and confirm it shows the English home page at once, and that the browser's Back button does not return to a blank page; check the new Home and Projects sections on a phone. Then confirm the new `check` job passes under GitHub Actions; repeat T-22 (live 404 page, styled, links work) and AC-15 (change a string, build, commit, push, see it live).
 2. **Browsers:** Firefox, Edge and Safari on desktop; Chrome on Android and Safari on iPhone. Check layout, menu wrapping on the phone and the language switch.
 3. **Real mail applications (AC-10):** submit the form with Gmail in the browser, Outlook and a phone mail app; check a long Kazakh or Russian message is not cut off.

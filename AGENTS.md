@@ -27,7 +27,11 @@ advertising, third-party libraries, fonts, icons or images.
 - Python standard library only; UTF-8 and LF line endings.
 - Never edit `dist/` by hand. Rebuild and commit it with the source change.
 - All visible text goes in `src/i18n/*.json`, with identical keys in all three languages.
-- One CSS file. JavaScript only for the contact form; core content works without it.
+- One CSS file. JavaScript only as progressive enhancement (`motion.js`, `terminal.js`,
+  `pipeline.js`, `form.js`); every page stays readable and navigable without it.
+- Motion must stop under `prefers-reduced-motion`; no endless animation faster than 0.5 s per cycle.
+- Illustrations are inline SVG in `src/templates/svg/`, decorative, with `aria-hidden="true"`.
+- The pipeline demo is a simulation and must say so; deploy is never shown as passing.
 - Relative links, except in `404.html`, which uses `SITE_BASE` (`/personal-website/`).
 - Small commits with a clear message.
 

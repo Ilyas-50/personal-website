@@ -24,13 +24,29 @@ All pages use relative links and work this way. Only
 `404.html` links to `/personal-website/...`, the path of the live site, so its links work on
 GitHub Pages and not in this preview.
 
+## Interactive parts (CHG-02)
+
+All JavaScript is progressive enhancement; every page is readable and navigable without it.
+
+| File | Page | Does |
+|---|---|---|
+| `src/assets/motion.js` | all | Scroll reveal, typed role line, staggered skill tags. Nothing moves with `prefers-reduced-motion` |
+| `src/assets/terminal.js` | Home | Terminal: `help`, `whoami`, `about`, `skills`, `projects`, `contact`, `goals`, `lang kk|ru|en`, `clear`; Up/Down history |
+| `src/assets/pipeline.js` | Projects | "Run pipeline" demo animation; deploy stays planned |
+| `src/assets/form.js` | Contact | Form validation, then `mailto:` |
+
+The terminal answers and the demo log come from `src/i18n/*.json` (`terminal`, `demo` and the
+content keys): `build.py` writes them into each page as a JSON block. Illustrations are inline SVG
+files in `src/templates/svg/`, inserted as `$svg_<name>`; all are decorative (`aria-hidden`).
+
 ## Test
 
     python tests/check_site.py
 
 Checks every local link and asset under `/personal-website/`, `lang`, title and description,
 placeholders, the root redirect and canonical URL, the Home sections and project cards,
-overclaiming words, forbidden personal data and internal hostnames (in text, attributes and comments),
+overclaiming words, hidden SVG, page weight (≤ 500 KB with CSS and JS), terminal and pipeline
+data, animation speed and the reduced-motion block, forbidden personal data and internal hostnames (in text, attributes and comments),
 CSS resource loading, language-switch targets and translation keys. Browser tests and the results are
 in `tests/` (`fault_injection.py` plants faults in a copy to confirm that the checker reports them. `browser_tests.py` needs Playwright; see `tests/TEST_REPORT.md`).
 
