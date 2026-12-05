@@ -87,6 +87,25 @@ def list_items(values, indent=8):
     return "\n".join(f"{' ' * indent}<li>{escape(item)}</li>" for item in values)
 
 
+def string_lists(value, prefix=""):
+    """Yield (key, list) for every list of strings, at any depth: server.tools -> server_tools."""
+    if isinstance(value, dict):
+        for key, child in value.items():
+            yield from string_lists(child, f"{prefix}_{key}" if prefix else key)
+    elif isinstance(value, list) and value and all(isinstance(item, str) for item in value):
+        yield prefix, value
+
+
+def skill_groups(text):
+    """Skills grouped by area: a heading and a row of tags per group, no levels."""
+    return "\n".join(
+        f'          <section class="skill-group">\n'
+        f'            <h3>{escape(group["name"])}</h3>\n'
+        f'            <ul class="chips">\n{list_items(group["items"], 14)}\n            </ul>\n'
+        f'          </section>'
+        for group in text["skill_groups"])
+
+
 def stage_items(text):
     """CI/CD stages as list items; the deploy stage is marked as planned, not built (FR-12)."""
     rows = []
@@ -102,10 +121,11 @@ def page_values(text):
     """Escaped template values: "nav.home" becomes $nav_home."""
     values = {key.replace(".", "_"): escape(value) for key, value in flatten(text).items()}
     values.update(email=EMAIL, repo_url=f"https://{REPOSITORY}", repo_text=REPOSITORY)
-    # Every list of strings in the language file becomes $<key>_items, e.g. $subjects_items.
-    for key, value in text.items():
-        if isinstance(value, list) and all(isinstance(item, str) for item in value):
-            values[f"{key}_items"] = list_items(value)
+    # Every list of strings in the language file becomes $<key>_items, e.g. $subjects_items
+    # or $server_features_items.
+    for key, value in string_lists(text):
+        values[f"{key}_items"] = list_items(value)
+    values["skill_groups"] = skill_groups(text)
     values["stage_items"] = stage_items(text)
     links = ((f"mailto:{EMAIL}", values["contact_email"], EMAIL),
              (f"https://{GITLAB}", values["contact_gitlab"], GITLAB),
@@ -114,7 +134,7 @@ def page_values(text):
                       f'<span class="contact-value">{shown}</span></a></li>'
                       for url, label, shown in links)
     values["contact_links"] = f'        <ul class="contact-list">\n{items}\n        </ul>'
-    buttons = "\n".join(f'          <li><a class="button button-on-ink" href="{url}">{label}</a></li>'
+    buttons = "\n".join(f'          <li><a class="button button-quiet" href="{url}">{label}</a></li>'
                         for url, label, _ in links)
     values["contact_buttons"] = f'        <ul class="actions">\n{buttons}\n        </ul>'
     return values

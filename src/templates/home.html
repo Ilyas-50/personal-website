@@ -1,32 +1,52 @@
     <div class="band hero">
       <div class="wrap">
-        <p class="role">$role</p>
         <h1>$name</h1>
-        <p class="lead">$intro</p>
-$contact_buttons
+        <p class="role">$role</p>
+        <p class="location">$location</p>
       </div>
     </div>
     <div class="wrap content">
       <div class="home-grid">
-        <section class="card feature">
-          <h2>$ui_featured</h2>
-          <p class="project-name">$project_name</p>
-          <p>$project</p>
+        <section class="card">
+          <h2>$ui_about</h2>
+          <p>$about</p>
+          <h3>$ui_interests</h3>
+          <ul class="list">
+$interests_items
+          </ul>
+        </section>
+        <section class="card">
+          <h2>$ui_current</h2>
+          <ul class="list">
+$current_items
+          </ul>
           <p><a class="button button-quiet" href="projects.html">$nav_projects</a></p>
-        </section>
-        <section class="card">
-          <h2>$ui_interests</h2>
-          <p>$hobbies</p>
-        </section>
-        <section class="card">
-          <h2>$ui_plans</h2>
-          <p>$plans</p>
         </section>
       </div>
       <section class="card">
         <h2>$ui_skills</h2>
-        <ul class="chips">
-$skills_items
-        </ul>
+        <div class="skill-groups">
+$skill_groups
+        </div>
+      </section>
+      <div class="grid grid-goals">
+        <section class="card">
+          <h2>$ui_beyond</h2>
+          <ul class="list">
+$beyond_items
+          </ul>
+        </section>
+        <section class="card">
+          <h2>$ui_goals</h2>
+          <ul class="list">
+$goals_items
+          </ul>
+          <h3>$ui_long_term</h3>
+          <p>$long_term</p>
+        </section>
+      </div>
+      <section class="card contact-card">
+        <h2>$nav_contact</h2>
+$contact_buttons
       </section>
     </div>

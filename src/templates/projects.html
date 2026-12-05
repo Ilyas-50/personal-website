@@ -17,13 +17,37 @@ $stage_items
         <p><a class="button button-quiet" href="$repo_url"><span class="mono">$repo_text</span></a></p>
       </section>
       <div class="grid grid-2">
+        <section class="card" aria-labelledby="server-heading">
+          <p class="label">$ui_project</p>
+          <h2 id="server-heading" class="project-title">$server_name</h2>
+          <p>$server_text</p>
+          <h3>$ui_includes</h3>
+          <ul class="list">
+$server_features_items
+          </ul>
+          <h3>$ui_tools</h3>
+          <ul class="chips">
+$server_tools_items
+          </ul>
+        </section>
+        <section class="card" aria-labelledby="schedule-heading">
+          <p class="label">$ui_project</p>
+          <h2 id="schedule-heading" class="project-title">$schedule_name</h2>
+          <p>$schedule_text</p>
+          <h3>$ui_tools</h3>
+          <ul class="chips">
+$schedule_tools_items
+          </ul>
+        </section>
+      </div>
+      <div class="grid grid-2">
         <section class="card">
           <h2>$ui_achievement</h2>
           <p>$achievement</p>
         </section>
         <section class="card">
           <h2>$ui_activities</h2>
-          <ul>
+          <ul class="list">
 $activities_items
           </ul>
         </section>

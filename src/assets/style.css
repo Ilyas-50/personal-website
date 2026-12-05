@@ -143,7 +143,6 @@ main:focus { outline: none; }
 .band h1 { margin: 0; color: #ffffff; }
 .hero { padding: 2.5rem 0; }
 .hero h1 { margin-bottom: 0.75rem; }
-.lead { max-width: 44rem; font-size: 1.0625rem; }
 
 /* Content */
 .content { padding-top: 2rem; padding-bottom: 2.5rem; }
@@ -352,22 +351,33 @@ textarea { resize: vertical; }
 .card > :first-child { margin-top: 0; }
 .card > :last-child { margin-bottom: 0; }
 
-/* Home: compact contact buttons on the dark hero */
-.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
-.button-on-ink { border-color: #3d4f6d; background: transparent; color: var(--on-ink); }
-.button-on-ink:hover, .button-on-ink:focus-visible { border-color: var(--accent-on-ink); background: rgba(45, 212, 191, 0.1); }
+/* Home hero: name, role line and city */
+.hero h1 { margin-bottom: 0.5rem; }
+.role { margin: 0 0 0.35rem; font-family: var(--mono); font-size: 0.95rem; color: var(--accent-on-ink); }
+.location { margin: 0; color: var(--on-ink-muted); }
 
-/* Home: cards keep their own height; the project sits beside the two short cards */
+/* Lists inside cards */
+.list { margin: 0 0 1rem; padding-left: 1.25rem; }
+.list li { margin-bottom: 0.35rem; }
+.list li::marker { color: var(--accent); }
+.card h3 { margin-top: 1.25rem; }
+
+/* Skills: one block per group, each a heading and a row of tags */
+.skill-groups { display: grid; gap: 1.25rem; }
+.skill-group h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+
+/* Compact contact buttons at the end of Home */
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+
+/* Home: cards keep their own height */
 .home-grid { display: grid; gap: 1.25rem; align-items: start; margin-bottom: 1.25rem; }
 .home-grid .card { margin: 0; }
 @media (min-width: 48rem) {
   .home-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-  .home-grid .feature { grid-row: span 2; }
+  .grid-goals { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .skill-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; }
   .hero h1 { font-size: 2.6rem; }
 }
-
-/* Home hero: role line */
-.role { margin-bottom: 0.5rem; font-family: var(--mono); font-size: 0.9rem; color: var(--accent-on-ink); }
 
 /* Root redirect page and 404: one card on a dark page */
 .landing-page {

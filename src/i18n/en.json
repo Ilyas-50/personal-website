@@ -19,8 +19,6 @@
     "nav_label": "Main navigation",
     "language_label": "Language",
     "interests": "Interests",
-    "featured": "Featured project",
-    "plans": "Future plans",
     "university": "University",
     "school": "School",
     "subjects": "Completed subjects",
@@ -105,20 +103,6 @@
     "The basics of information security and IT audit"
   ],
   "long_term": "I want to understand not only single tools but the architecture and security of the whole infrastructure.",
-  "intro": "I am Yelubayev Ilyas, a Computer Systems and Software student at KBTU. I am interested in DevOps, Linux and Docker.",
-  "hobbies": "I practise DevOps, Linux and Docker in my own pet project.",
-  "plans": "My goal is to work as a DevOps engineer.",
-  "skills": [
-    "Linux",
-    "Docker",
-    "GitLab CI",
-    "SonarQube",
-    "Nexus",
-    "HashiCorp Vault",
-    "Python",
-    "Flask",
-    "PostgreSQL"
-  ],
   "university": "Kazakh-British Technical University (KBTU), School of Information Technology and Engineering. Computer Systems and Software, 2024–2028 (expected).",
   "school": "Gymnasium No. 144, Almaty",
   "subjects": [
