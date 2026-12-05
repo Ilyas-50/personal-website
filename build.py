@@ -16,6 +16,10 @@ SWITCH_ORDER = ("kk", "ru", "en")  # order of the language buttons
 PAGES = {"home": "index.html", "education": "education.html", "projects": "projects.html",
          "contact": "contact.html", "privacy": "privacy.html"}
 
+# Path of the live site on GitHub Pages. Only 404.html uses it: GitHub serves that
+# page at any depth, so its links cannot be relative.
+SITE_BASE = "/personal-website/"
+
 # Public, language-independent facts
 EMAIL = "ilyasworkspace50@gmail.com"
 GITLAB = "gitlab.com/ilyasworkspace50"
@@ -150,17 +154,17 @@ def build_standalone(data):
     write(DIST / "index.html", render("standalone.html", dict(
         shared, root="", title=escape(en["name"]), content=selector)))
 
-    # 404.html is served at any depth, so its links start at the site root.
+    # 404.html is served at any depth, so its links start at SITE_BASE.
     blocks = "\n".join(
         f'      <section lang="{code}">\n'
         f'        <h2>{escape(data[code]["not_found"]["title"])}</h2>\n'
-        f'        <p><a class="button button-light" href="/{code}/index.html">'
+        f'        <p><a class="button button-light" href="{SITE_BASE}{code}/index.html">'
         f'{escape(data[code]["not_found"]["home"])}</a></p>\n'
         f'      </section>'
         for code in SWITCH_ORDER)
     content = f'      <h1 class="error-code">404</h1>\n{blocks}'
     write(DIST / "404.html", render("standalone.html", dict(
-        shared, root="/", title=f'404: {escape(en["not_found"]["title"])}', content=content)))
+        shared, root=SITE_BASE, title=f'404: {escape(en["not_found"]["title"])}', content=content)))
 
 
 def build():
