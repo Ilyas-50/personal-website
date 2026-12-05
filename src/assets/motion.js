@@ -7,30 +7,24 @@
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   root.classList.add("js");
 
-  // Types the text of an element. The full text stays available to screen readers and
-  // keeps its space (an invisible copy), so nothing shifts while the letters appear.
+  // Types the text of an element. The original text stays in place for screen readers and
+  // keeps its space, made transparent; one typed copy is laid over it and removed at the end.
+  // Both are styled inline, so even without the stylesheet (for example an old cached
+  // style.css) the text is visible exactly once (D-15).
   function type(element, speed, done) {
     var text = element.textContent;
     if (reduce || !text) {
       if (done) done();
       return;
     }
-    var hidden = document.createElement("span");
-    hidden.className = "visually-hidden";
-    hidden.textContent = text;
-    var stack = document.createElement("span");
-    stack.className = "type-stack";
-    stack.setAttribute("aria-hidden", "true");
-    var ghost = document.createElement("span");
-    ghost.className = "type-ghost";
-    ghost.textContent = text;
+    var color = window.getComputedStyle(element).color;
     var live = document.createElement("span");
     live.className = "type-live typing";
-    stack.appendChild(ghost);
-    stack.appendChild(live);
-    element.textContent = "";
-    element.appendChild(hidden);
-    element.appendChild(stack);
+    live.setAttribute("aria-hidden", "true");
+    live.style.cssText = "position:absolute;top:0;left:0;right:0;color:" + color;
+    element.style.position = "relative";
+    element.style.color = "transparent";
+    element.appendChild(live);
     var letters = Array.from(text);
     var shown = 0;
     (function next() {
@@ -38,7 +32,9 @@
       if (shown < letters.length) {
         window.setTimeout(next, speed);
       } else {
-        live.classList.remove("typing");
+        element.removeChild(live);
+        element.style.color = "";
+        element.style.position = "";
         if (done) done();
       }
     }());

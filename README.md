@@ -72,6 +72,11 @@ Live site: <https://ilyas-50.github.io/personal-website/>
    after a check job has confirmed
    that a fresh build equals `dist/` and `tests/check_site.py` passes. Progress is shown under Actions on GitHub.
 
+Every stylesheet and script URL ends in `?v=<content hash>`, written by `build.py`. A changed
+file gets a new URL, so browsers never combine new pages with an old cached `style.css` (GitHub
+Pages caches files for 10 minutes; D-15). Never edit files in `dist/` by hand: the hash would
+no longer match, and `tests/check_site.py` fails.
+
 The site path `/personal-website/` is set as `SITE_BASE` in `build.py` and in
 `tests/check_site.py`; change both if the repository is renamed.
 

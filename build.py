@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Generate the static site in dist/ from src/. Standard library only."""
+import hashlib
 import json
 import shutil
 import sys
@@ -37,6 +38,9 @@ EMAIL = "ilyasworkspace50@gmail.com"
 GITLAB = "gitlab.com/ilyasworkspace50"
 LINKEDIN = "www.linkedin.com/in/yelubayev-ilyas"
 REPOSITORY = "gitlab.com/ilyasworkspace50/cicd-pet-project"
+
+
+ASSETS = {}  # file name in src/assets/ -> content hash, filled by build()
 
 
 class BuildError(Exception):
@@ -193,6 +197,19 @@ def terminal_data(lang, text, data):
     return json.dumps(answers, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
+def asset_versions():
+    """Short content hash of every file in src/assets/, used as ?v= on each reference.
+
+    A changed file gets a new URL, so no browser can combine new HTML with an old cached
+    style.css or script after a deploy (D-15)."""
+    return {path.name: hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+            for path in sorted((SRC / "assets").iterdir()) if path.is_file()}
+
+
+def asset_url(prefix, name):
+    return f"{prefix}assets/{name}?v={ASSETS[name]}"
+
+
 def build_page(lang, page, text, data):
     values = page_values(text)
     filename = PAGES[page]
@@ -221,7 +238,8 @@ def build_page(lang, page, text, data):
             for name in TERMINAL_COMMANDS if name != "lang")
         values["terminal"] = render("terminal.html", values).rstrip()
     values["content"] = render(f"{page}.html", values).rstrip()
-    values["scripts"] = "".join(f'  <script src="../assets/{name}" defer></script>\n'
+    values["style_url"] = asset_url("../", "style.css")
+    values["scripts"] = "".join(f'  <script src="{asset_url("../", name)}" defer></script>\n'
                                 for name in ("motion.js",) + PAGE_SCRIPTS.get(page, ()))
     write(STAGING / lang / filename, render("layout.html", values))
 
@@ -244,7 +262,7 @@ def build_standalone(data):
         for code in ROOT_ORDER)
     content = f'      <h1>{escape(en["name"])}</h1>\n{blocks}'
     write(STAGING / "index.html", render("standalone.html", dict(
-        shared, root="", head_extra=head, title=escape(en["name"]), content=content)))
+        shared, style_url=asset_url("", "style.css"), head_extra=head, title=escape(en["name"]), content=content)))
 
     # 404.html is served at any depth, so its links start at SITE_BASE.
     blocks = "\n".join(
@@ -256,11 +274,13 @@ def build_standalone(data):
         for code in SWITCH_ORDER)
     content = f'      <h1 class="error-code">404</h1>\n{blocks}'
     write(STAGING / "404.html", render("standalone.html", dict(
-        shared, root=SITE_BASE, head_extra="", title=f'404: {escape(en["not_found"]["title"])}', content=content)))
+        shared, style_url=asset_url(SITE_BASE, "style.css"), head_extra="", title=f'404: {escape(en["not_found"]["title"])}', content=content)))
 
 
 def build():
+    global ASSETS
     data = load_translations()
+    ASSETS = asset_versions()
     shutil.rmtree(STAGING, ignore_errors=True)  # left over from an interrupted build
     try:
         for lang in LANGUAGES:

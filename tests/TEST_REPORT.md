@@ -55,10 +55,11 @@ Evidence: files in `tests/evidence/`; `browser_results.json` holds the output of
 | T-27 | CHG-02, reduced motion | `prefers-reduced-motion: reduce`: open Home, Projects, Contact; run the pipeline | No running animations or transitions; all cards visible at once; no typing effect; pipeline runs without a spinning indicator | As expected | Pass | browser_results.json |
 | T-28 | CHG-02, flashing (WCAG 2.3.1) | List endless animations on Home and Projects | Every cycle ≥ 0.334 s (≤ 3 per second) | Shortest 0.9 s (spinner); blinks and pulses 1–6 s | Pass | browser_results.json |
 | T-29 | CHG-02, D-14 | 360 px: instant jump to the end of Home and Projects; open `projects.html#schedule-heading`; print emulation | No card above the bottom of the viewport stays hidden; all cards visible in print | Failed on the first CHG-02 build (D-14); passes after the fix | Fail, then Pass | browser_results.json |
+| T-30 | D-15 | Block `style.css` (as with an old cached stylesheet) and open Home in en, ru, kk; count visible copies of the role line while typing and after | One visible copy at all times; the finished text equals the role line | Old build: 3 copies (reproduces D-15). After the fix: 1 copy while typing and after | Fail, then Pass | browser_results.json |
 | T-24 | NFR-08 (compatibility) | Run T-02 to T-17 in Chromium 158; T-20 to T-23 in the desktop app browser | Works in current browsers | Works in both Chromium-based browsers | Partial pass: Firefox, Safari and Edge not tested | — |
 
 **Summary:** 29 tests. Local tests T-01 to T-19 and T-25 to T-29 pass at `efaa6ea` (CHG-02):
-`check_site.py` 0 problems, `fault_injection.py` 30 of 30 faults reported, browser tests 21 of 21.
+`check_site.py` 0 problems, `fault_injection.py` 30 of 30 faults reported, browser tests 21 of 21. After D-15: `check_site.py` 0 problems, 33 of 33 faults, 22 of 22 browser tests.
 Live tests T-20 to T-23 are from before CHG-01 and CHG-02 and have not been repeated, because
 neither change is pushed yet; see section 5.
 
@@ -114,10 +115,13 @@ counted once. The script now marks each focused element; the site was not change
 
 | D-14 | T-29, screenshot review | After an instant jump (anchor link, find in page, full-page capture) cards in between stayed invisible; printing showed them blank | The scroll reveal only showed cards that crossed the viewport; a jump passes cards without an intersection event, and print kept the hidden state | `motion.js` also reveals every card above the bottom of the viewport on scroll, on hashchange and before printing; print CSS shows all cards without transition | `f1ce3a2` | T-29 passes; it fails on the build before the fix |
 
+| D-15 | Author, live site in Chrome after the CHG-02 deploy; reproduced by T-30 | The page used the new HTML and JavaScript with the old `style.css` from the browser cache: unstyled terminal, command chips as a bullet list, very large black SVG icons, role line shown three times. Ctrl+F5 fixed it | GitHub Pages serves every file with a 10-minute cache lifetime, and the stylesheet and scripts kept the same URL, so a browser could combine fresh HTML with a cached old stylesheet. The typed role line relied on the stylesheet to hide its two helper copies | `build.py` adds `?v=<first 10 hex digits of the SHA-256 of the file>` to every CSS and JS reference, so a changed file has a new URL. `motion.js` keeps the original text in place (transparent, inline style) and lays one typed copy over it with inline styles, removed at the end; nothing depends on the stylesheet. `check_site.py` requires a matching hash on every local CSS and JS reference; `fault_injection.py` plants a stale hash, a missing version and a file changed after the build | see commit `fix(D-15)` | T-01 0 problems; T-18 33 of 33; T-30 passes; browser tests 22 of 22. Live re-test after the next push (section 5) |
+
 D-01 to D-12 are the design defects from the visual review, fixed earlier.
 
 ## 5. Remaining manual tests (second person)
 
+1. **After pushing the D-15 fix:** open the live site in a browser that still has the old pages cached (no Ctrl+F5); in DevTools > Network the stylesheet and scripts must load with `?v=` in their URL, and the page must look styled. Repeat after the next deploy that changes `style.css`.
 1. **After pushing CHG-02:** try the terminal and the pipeline demo on a real phone (on-screen keyboard, chips, scrolling inside the terminal) and with a screen reader (NVDA or VoiceOver: announcements of terminal answers and of the pipeline log); check that the animations feel calm and that Windows "Show animations" off, or iOS "Reduce motion", stops them.
 1. **After pushing CHG-01:** open <https://ilyas-50.github.io/personal-website/> and confirm it shows the English home page at once, and that the browser's Back button does not return to a blank page; check the new Home and Projects sections on a phone. Then confirm the new `check` job passes under GitHub Actions; repeat T-22 (live 404 page, styled, links work) and AC-15 (change a string, build, commit, push, see it live).
 2. **Browsers:** Firefox, Edge and Safari on desktop; Chrome on Android and Safari on iPhone. Check layout, menu wrapping on the phone and the language switch.

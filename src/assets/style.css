@@ -624,10 +624,7 @@ textarea { resize: vertical; }
   .motion .reveal, .motion .reveal .chips li { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
 
-/* Typed text: an invisible full copy keeps the space, the typed copy sits on top */
-.type-stack { display: inline-grid; }
-.type-ghost, .type-live { grid-area: 1 / 1; }
-.type-ghost { visibility: hidden; }
+/* Typed text: motion.js lays the typed copy over the transparent original (inline styles) */
 .type-live.typing::after {
   content: "";
   display: inline-block;

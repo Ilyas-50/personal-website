@@ -444,7 +444,7 @@ def main(base, axe_path=None):
             calm.wait_for_timeout(300)
             moving = calm.evaluate("document.getAnimations().filter(a=>a.playState==='running').length")
             hidden = calm.evaluate("[...document.querySelectorAll('main .card')].filter(e=>getComputedStyle(e).opacity!=='1').length")
-            typed = calm.locator(".type-stack").count()
+            typed = calm.locator(".type-live").count()
             if moving or hidden or typed or calm.evaluate("document.documentElement.classList.contains('motion')"):
                 fails.append(f"{path}: {moving} animations, {hidden} hidden cards, {typed} typing effects")
         calm.goto(base + "en/projects.html")
@@ -487,6 +487,27 @@ def main(base, axe_path=None):
             fails.append(f"print: {hidden} cards hidden")
         jump.close()
         record("T-29", "Jumps and printing show all cards", fails, "at 360 px after an instant jump to the end and after opening an anchor, no card above the bottom of the viewport stays hidden, in 3 languages; in print every card is visible")
+
+        # T-30 typed text without the stylesheet, as with an old cached style.css (D-15)
+        fails = []
+        bare = browser.new_page(viewport={"width": 1366, "height": 800})
+        bare.route("**/assets/style.css*", lambda route: route.abort())
+        visible_copies = """el => { const seen = new Set(); const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node;
+            while ((node = walk.nextNode())) { if (!node.textContent.trim()) continue; const p = node.parentElement; const s = getComputedStyle(p);
+              if (!/rgba\\(\\d+, \\d+, \\d+, 0\\)/.test(s.color) && s.visibility !== 'hidden' && s.display !== 'none') seen.add(p); }
+            return seen.size; }"""
+        for lang in LANGS:
+            bare.goto(base + f"{lang}/index.html")
+            role = bare.evaluate("JSON.parse(document.getElementById('terminal-data').textContent).whoami[1]")
+            bare.wait_for_timeout(400)
+            during = bare.locator(".hero .role").evaluate(visible_copies)
+            bare.wait_for_timeout(4000)
+            after = bare.locator(".hero .role").evaluate(visible_copies)
+            text = bare.locator(".hero .role").evaluate("e => e.textContent")
+            if during > 1 or after != 1 or text != role:
+                fails.append(f"{lang}: {during} visible copies while typing, {after} after, text {text!r}")
+        bare.close()
+        record("T-30", "Typed role line without the stylesheet", fails, "with style.css blocked, the role line is visible once while it is typed and once afterwards, in 3 languages")
         browser.close()
 
 

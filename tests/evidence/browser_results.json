@@ -124,5 +124,11 @@
   "name": "Jumps and printing show all cards",
   "passed": true,
   "actual": "at 360 px after an instant jump to the end and after opening an anchor, no card above the bottom of the viewport stays hidden, in 3 languages; in print every card is visible"
+ },
+ {
+  "id": "T-30",
+  "name": "Typed role line without the stylesheet",
+  "passed": true,
+  "actual": "with style.css blocked, the role line is visible once while it is typed and once afterwards, in 3 languages"
  }
 ]

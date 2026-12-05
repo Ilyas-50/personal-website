@@ -4,12 +4,13 @@
 Run from the project root:  python tests/check_site.py
 Exit code 0 means every check passed; otherwise each failure is listed.
 """
+import hashlib
 import json
 import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit, unquote
+from urllib.parse import urlsplit, unquote, parse_qs
 from posixpath import normpath, join, dirname
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -245,6 +246,11 @@ def check():
             target = resolve(path, asset)[0]
             if not isinstance(target, str):
                 weight += target.stat().st_size
+                # Cache busting (D-15): ?v= must be the current content hash of the file
+                version = parse_qs(urlsplit(asset).query).get("v", [""])[0]
+                expected = hashlib.sha256(target.read_bytes()).hexdigest()[:10]
+                if version != expected:
+                    errors.append(f"{name}: {asset!r} has version {version!r}, file hash is {expected!r}")
         if weight > PAGE_BUDGET:
             errors.append(f"{name}: {weight} bytes with CSS and JS, over {PAGE_BUDGET}")
         for block_id, text in page.data.items():
