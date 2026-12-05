@@ -37,8 +37,9 @@ in `tests/` (`browser_tests.py` needs Playwright; see `tests/TEST_REPORT.md`).
 2. Run `python build.py`.
 3. Commit the source and `dist/` together.
 
-E-mail and profile links are constants at the top of `build.py`. The lists of interests and
-activities (proper names only) are in `src/templates/`.
+E-mail and profile links are constants at the top of `build.py`. The lists (`skills`,
+`activities`, `subjects`, `stages`) are in `src/i18n/`, so a change to a list must be made in all
+three files, including proper names that are not translated.
 
 ## Deploy (GitHub Pages)
 
