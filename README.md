@@ -27,7 +27,8 @@ GitHub Pages and not in this preview.
     python tests/check_site.py
 
 Checks every local link and asset under `/personal-website/`, `lang`, title and description,
-placeholders, forbidden personal data and translation keys. Browser tests and the results are
+placeholders, forbidden personal data and internal hostnames (in text, attributes and comments),
+CSS resource loading, language-switch targets and translation keys. Browser tests and the results are
 in `tests/` (`browser_tests.py` needs Playwright; see `tests/TEST_REPORT.md`).
 
 ## Change content

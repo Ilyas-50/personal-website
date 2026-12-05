@@ -32,7 +32,13 @@ FORBIDDEN = {
     "password value": r"(?i)(password|пароль|құпиясөз\w*)\s*[:=]\s*\S",
     "private IP": r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b|\b127\.0\.0\.1\b|localhost",
     "other e-mail": r"[\w.+-]+@[\w-]+\.[\w.]+",
+    # Names under private suffixes, any dotted host with a port, and the project's services with a port
+    "internal hostname": (r"(?i)\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:local|internal|corp|lan|intranet|home\.arpa)\b(?!-)"
+                          r"|\b[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+:\d{2,5}\b"
+                          r"|\b(?:nexus|sonarqube|vault|gitlab|registry|runner)[a-z0-9-]*:\d{2,5}\b"),
 }
+# The stylesheet uses no external or image resources at all.
+CSS_RESOURCE = r"(?i)@import|\burl\s*\("
 
 
 class Page(HTMLParser):
@@ -46,11 +52,16 @@ class Page(HTMLParser):
         self.images_without_alt = 0
         self.h1 = 0
         self.text = []
+        self.values = []     # all attribute values and comments: published, though not shown
+        self.language_links = []  # (hreflang, href)
         self._in_title = False
         self._skip = 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        self.values += [value for _, value in attrs if value]
+        if tag == "a" and "hreflang" in a:
+            self.language_links.append((a["hreflang"], a.get("href", "")))
         if tag == "html":
             self.lang = a.get("lang")
         if tag == "title":
@@ -74,6 +85,9 @@ class Page(HTMLParser):
             self._in_title = False
         if tag in ("script", "style"):
             self._skip -= 1
+
+    def handle_comment(self, data):
+        self.values.append(data)
 
     def handle_data(self, data):
         if self._in_title:
@@ -163,6 +177,19 @@ def check():
             elif fragment and fragment not in pages.get(target, page).ids:
                 errors.append(f"{name}: anchor #{fragment} not found for {value!r}")
 
+    # Language switch and root tiles: each link opens the same page in its own language (AC-01).
+    for path, page in pages.items():
+        if path.name == "404.html" and path.parent == DIST:
+            continue
+        name = path.relative_to(DIST).as_posix()
+        found = sorted(code for code, _ in page.language_links)
+        if found != sorted(LANGUAGES):
+            errors.append(f"{name}: language links for {found}, expected one each for {sorted(LANGUAGES)}")
+        filename = "index.html" if path.parent == DIST else path.name
+        for code, href in page.language_links:
+            if resolve(path, href)[0] != DIST / code / filename:
+                errors.append(f"{name}: language link {code} goes to {href!r}, expected {code}/{filename}")
+
     for path in sorted(DIST.rglob("*")):
         if path.suffix not in (".html", ".css", ".js", ".json"):
             continue
@@ -172,10 +199,14 @@ def check():
             if path.suffix == ".html" or "$" in match.group():
                 if not (path.suffix == ".js" and match.group() == "$"):
                     errors.append(f"{name}: template placeholder {match.group()}")
-        visible = " ".join(pages[path].text) if path in pages else text
+        # For HTML: visible text, then every attribute value and comment
+        searched = [" ".join(pages[path].text), *pages[path].values] if path in pages else [text]
+        if path.suffix == ".css":
+            for match in re.finditer(CSS_RESOURCE, text):
+                errors.append(f"{name}: CSS loads a resource: {match.group()!r}")
         for label, pattern in FORBIDDEN.items():
-            for match in re.finditer(pattern, visible if path.suffix == ".html" else text):
-                if label == "other e-mail" and match.group() == ALLOWED_EMAIL:
+            for match in (m for part in searched for m in re.finditer(pattern, part)):
+                if label == "other e-mail" and match.group().rstrip(".") == ALLOWED_EMAIL:
                     continue
                 errors.append(f"{name}: possible {label}: {match.group()!r}")
         if "�" in text:
