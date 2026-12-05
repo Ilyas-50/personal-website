@@ -21,7 +21,7 @@
   "id": "T-05",
   "name": "Responsive layout 320/360/768/1366 px",
   "passed": true,
-  "actual": "64 page views: no horizontal scrolling, no element past the viewport"
+  "actual": "64 page views: no horizontal scrolling, no element past the viewport, no clipped menu item"
  },
  {
   "id": "T-06",
