@@ -21,7 +21,7 @@ PAGES = {"home": "index.html", "education": "education.html", "projects": "proje
 BEYOND_ICONS = ("chess", "mountains", "map")
 
 # Page-specific scripts after motion.js (all are progressive enhancement)
-PAGE_SCRIPTS = {"contact": ("form.js",), "home": ("terminal.js",)}
+PAGE_SCRIPTS = {"contact": ("form.js",), "home": ("terminal.js",), "projects": ("pipeline.js",)}
 # Commands of the Home terminal, in the order of the help list and the chips
 TERMINAL_COMMANDS = ("help", "whoami", "about", "skills", "projects", "contact", "goals", "lang", "clear")
 
@@ -207,6 +207,13 @@ def build_page(lang, page, text, data):
             code, filename, ' aria-current="true"' if code == lang else "",
             escape(data[code]["language"]["code"]), escape(data[code]["language"]["name"]))
         for code in SWITCH_ORDER)
+    if page == "projects":
+        demo = text["demo"]
+        if len(demo["logs"]) != len(text["stages"]) + 1:
+            raise BuildError(f"{lang}.json: demo.logs needs one line per stage plus one for deploy")
+        values["pipeline_json"] = json.dumps(
+            {key: demo[key] for key in ("run", "again", "running", "passed", "logs")},
+            ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     if page == "home":
         values["terminal_json"] = terminal_data(lang, text, data)
         values["terminal_chip_items"] = "\n".join(

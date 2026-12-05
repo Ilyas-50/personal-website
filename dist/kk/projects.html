@@ -63,6 +63,14 @@
         <li class="stage"><span class="stage-name">жариялау</span><span class="stage-tool">Nexus</span></li>
         <li class="stage stage-planned"><span class="stage-name">деплой</span><span class="stage-status">жоспарда</span></li>
         </ol>
+        <div class="pipeline-demo" data-pipeline-demo hidden>
+          <p class="demo-note"><span class="demo-badge">демо</span> Бұл демо-анимация, нақты іске қосу емес</p>
+          <p><button class="button" type="button" data-run>Пайплайнды іске қосу</button></p>
+          <ol class="pipeline-log" aria-label="Журнал үлгісі" aria-live="polite">
+            <li class="log-idle">Демоны бастау үшін «Пайплайнды іске қосу» батырмасын басыңыз.</li>
+          </ol>
+        </div>
+        <script type="application/json" id="pipeline-data">{"run":"Пайплайнды іске қосу","again":"Қайта іске қосу","running":"орындалуда","passed":"сәтті","logs":["[демо] линтер: код стилі тексерілді, сәтті","[демо] тестілер: тестілер орындалды, сәтті","[демо] Quality Gate: SonarQube тексерісінен өтті","[демо] жинау: Docker образы жиналды","[демо] жариялау: образ Nexus-қа жіберілді","[демо] деплой: жоспарда, әлі жасалған жоқ, өткізіп жіберілді"]}</script>
         <p>Өз GitLab Runner-ім бар GitLab CI: линтер, тестілер, SonarQube Quality Gate, жинау, Nexus-қа жариялау. Дерекқор құпиясөзі HashiCorp Vault-та сақталады. Деплой кезеңі жоспарда, әлі жасалған жоқ.</p>
         <h3>Репозиторий</h3>
         <p><a class="button button-quiet" href="https://gitlab.com/ilyasworkspace50/cicd-pet-project"><span class="mono">gitlab.com/ilyasworkspace50/cicd-pet-project</span></a></p>
@@ -158,5 +166,6 @@
     </div>
   </footer>
   <script src="../assets/motion.js" defer></script>
+  <script src="../assets/pipeline.js" defer></script>
 </body>
 </html>

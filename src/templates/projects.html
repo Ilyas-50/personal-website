@@ -13,6 +13,14 @@
         <ol class="pipeline" aria-labelledby="pipeline-heading">
 $stage_items
         </ol>
+        <div class="pipeline-demo" data-pipeline-demo hidden>
+          <p class="demo-note"><span class="demo-badge">$demo_badge</span> $demo_note</p>
+          <p><button class="button" type="button" data-run>$demo_run</button></p>
+          <ol class="pipeline-log" aria-label="$demo_log_label" aria-live="polite">
+            <li class="log-idle">$demo_idle</li>
+          </ol>
+        </div>
+        <script type="application/json" id="pipeline-data">$pipeline_json</script>
         <p>$pipeline</p>
         <h3>$ui_repository</h3>
         <p><a class="button button-quiet" href="$repo_url"><span class="mono">$repo_text</span></a></p>

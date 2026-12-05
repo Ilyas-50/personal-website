@@ -536,6 +536,65 @@ textarea { resize: vertical; }
   .hero-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; }
 }
 
+/* CHG-02 simulated pipeline run on the devops-api card */
+.pipeline-demo { margin: 0 0 1rem; }
+.demo-note { margin-bottom: 0.6rem; color: var(--muted); font-size: 0.9rem; }
+.demo-badge {
+  display: inline-block;
+  margin-right: 0.3rem;
+  padding: 0 0.45rem;
+  border: 1px solid #b45309;
+  border-radius: 0.3rem;
+  color: #92400e;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.button[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
+.pipeline-log {
+  min-height: 10.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.pipeline-log li { margin-bottom: 0.2rem; }
+.log-idle { color: var(--on-ink-muted); }
+.log-passed::before { content: "✓ "; content: "✓ " / ""; color: var(--accent-on-ink); }
+.log-skipped { color: var(--on-ink-muted); }
+.log-skipped::before { content: "– "; content: "– " / ""; }
+.stage { transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease; }
+.stage.is-running { border-left-color: #b45309; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25); }
+.stage.is-passed { border-color: #7cc9bd; border-left-color: var(--accent); background: #ecfdf5; }
+.stage-indicator { position: absolute; top: 0.55rem; right: 0.55rem; width: 1rem; height: 1rem; }
+.is-running .stage-indicator::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #cbd5e1;
+  border-top-color: #b45309;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+.is-passed .stage-indicator::before {
+  content: "";
+  display: block;
+  width: 0.4rem;
+  height: 0.75rem;
+  margin-left: 0.3rem;
+  border: solid var(--accent);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
 /* Hidden visually, still read by screen readers */
 .visually-hidden {
   position: absolute !important;

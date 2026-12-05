@@ -63,6 +63,14 @@
         <li class="stage"><span class="stage-name">publish</span><span class="stage-tool">Nexus</span></li>
         <li class="stage stage-planned"><span class="stage-name">deploy</span><span class="stage-status">planned</span></li>
         </ol>
+        <div class="pipeline-demo" data-pipeline-demo hidden>
+          <p class="demo-note"><span class="demo-badge">demo</span> Demo animation, not a real run</p>
+          <p><button class="button" type="button" data-run>Run pipeline</button></p>
+          <ol class="pipeline-log" aria-label="Simulated log" aria-live="polite">
+            <li class="log-idle">Press Run pipeline to start the demo.</li>
+          </ol>
+        </div>
+        <script type="application/json" id="pipeline-data">{"run":"Run pipeline","again":"Run again","running":"running","passed":"passed","logs":["[demo] lint: code style checked, passed","[demo] test: tests run, passed","[demo] quality gate: SonarQube quality gate passed","[demo] build: Docker image built","[demo] publish: image pushed to Nexus","[demo] deploy: planned, not built yet, skipped"]}</script>
         <p>GitLab CI with my own GitLab Runner: lint, test, SonarQube quality gate, build, publish to Nexus. The database password is kept in HashiCorp Vault. A deployment stage is planned, not yet built.</p>
         <h3>Repository</h3>
         <p><a class="button button-quiet" href="https://gitlab.com/ilyasworkspace50/cicd-pet-project"><span class="mono">gitlab.com/ilyasworkspace50/cicd-pet-project</span></a></p>
@@ -158,5 +166,6 @@
     </div>
   </footer>
   <script src="../assets/motion.js" defer></script>
+  <script src="../assets/pipeline.js" defer></script>
 </body>
 </html>
