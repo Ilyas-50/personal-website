@@ -2,6 +2,7 @@
 docs/
 
 __pycache__/
+.dist-new/
 *.pyc
 .vercel/
 .env

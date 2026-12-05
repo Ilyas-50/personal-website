@@ -10,6 +10,7 @@ from string import Template
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
+STAGING = ROOT / ".dist-new"  # pages are built here, then renamed to dist/
 
 LANGUAGES = ("en", "ru", "kk")
 SWITCH_ORDER = ("kk", "ru", "en")  # order of the language buttons
@@ -132,7 +133,7 @@ def build_page(lang, page, text, data):
         for code in SWITCH_ORDER)
     values["content"] = render(f"{page}.html", values).rstrip()
     values["scripts"] = '  <script src="../assets/form.js" defer></script>\n' if page == "contact" else ""
-    write(DIST / lang / filename, render("layout.html", values))
+    write(STAGING / lang / filename, render("layout.html", values))
 
 
 def build_standalone(data):
@@ -151,7 +152,7 @@ def build_standalone(data):
                 f'      <h1>{escape(en["name"])}</h1>\n'
                 f'      <p class="alt-name" lang="kk">{escape(data["kk"]["name"])}</p>\n'
                 f'      <ul class="tiles">\n{tiles}\n      </ul>')
-    write(DIST / "index.html", render("standalone.html", dict(
+    write(STAGING / "index.html", render("standalone.html", dict(
         shared, root="", title=escape(en["name"]), content=selector)))
 
     # 404.html is served at any depth, so its links start at SITE_BASE.
@@ -163,19 +164,25 @@ def build_standalone(data):
         f'      </section>'
         for code in SWITCH_ORDER)
     content = f'      <h1 class="error-code">404</h1>\n{blocks}'
-    write(DIST / "404.html", render("standalone.html", dict(
+    write(STAGING / "404.html", render("standalone.html", dict(
         shared, root=SITE_BASE, title=f'404: {escape(en["not_found"]["title"])}', content=content)))
 
 
 def build():
-    data = load_translations()  # check before touching dist/
-    if DIST.exists():
-        shutil.rmtree(DIST)
-    for lang in LANGUAGES:
-        for page in PAGES:
-            build_page(lang, page, data[lang], data)
-    build_standalone(data)
-    shutil.copytree(SRC / "assets", DIST / "assets")
+    data = load_translations()
+    shutil.rmtree(STAGING, ignore_errors=True)  # left over from an interrupted build
+    try:
+        for lang in LANGUAGES:
+            for page in PAGES:
+                build_page(lang, page, data[lang], data)
+        build_standalone(data)
+        shutil.copytree(SRC / "assets", STAGING / "assets")
+        # Everything rendered: only now replace the old site.
+        if DIST.exists():
+            shutil.rmtree(DIST)
+        STAGING.rename(DIST)
+    finally:
+        shutil.rmtree(STAGING, ignore_errors=True)
     print(f"Built {len(LANGUAGES) * len(PAGES)} pages, index.html and 404.html in {DIST}")
 
 
