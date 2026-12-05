@@ -39,6 +39,15 @@ FORBIDDEN = {
                           r"|\b[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+:\d{2,5}\b"
                           r"|\b(?:nexus|sonarqube|vault|gitlab|registry|runner)[a-z0-9-]*:\d{2,5}\b"),
 }
+# Tone (CHG-01): no self-praise or claims of production experience, in any language.
+OVERCLAIM = r"(?i)passionat|\bexpert|innovat|\bproduction\b|страстн|эксперт|инновац|продакшн|промышленн|сарапшы|инновация|өндірістік"
+
+# Home and Projects sections (CHG-01): selector-free counts of headings and list items per page.
+SECTIONS = {
+    "index.html": {"h2": 6, "skill-group": 4, "list": 4},
+    "projects.html": {"project-title": 3},
+}
+
 # The stylesheet uses no external or image resources at all.
 CSS_RESOURCE = r"(?i)@import|\burl\s*\("
 
@@ -56,6 +65,8 @@ class Page(HTMLParser):
         self.text = []
         self.values = []     # all attribute values and comments: published, though not shown
         self.language_links = []  # (hreflang, href)
+        self.classes = {}         # class name -> number of elements
+        self.h2 = 0
         self.refresh = None
         self.canonical = None
         self._in_title = False
@@ -78,6 +89,10 @@ class Page(HTMLParser):
             self.canonical = a.get("href")
         if tag == "h1":
             self.h1 += 1
+        if tag == "h2":
+            self.h2 += 1
+        for name in (a.get("class") or "").split():
+            self.classes[name] = self.classes.get(name, 0) + 1
         if tag == "img" and "alt" not in a:
             self.images_without_alt += 1
         if "id" in a:
@@ -187,6 +202,17 @@ def check():
             elif fragment and fragment not in pages.get(target, page).ids:
                 errors.append(f"{name}: anchor #{fragment} not found for {value!r}")
 
+    # Home and Projects contain the CHG-01 sections in every language
+    for lang in LANGUAGES:
+        for filename, wanted in SECTIONS.items():
+            page = pages.get(DIST / lang / filename)
+            if not page:
+                continue
+            for name, count in wanted.items():
+                found = page.h2 if name == "h2" else page.classes.get(name, 0)
+                if found != count:
+                    errors.append(f"{lang}/{filename}: {found} x {name}, expected {count}")
+
     # Root page: immediate redirect to the English home page, canonical URL and a visible link (CHG-01)
     root = pages.get(DIST / "index.html")
     if root:
@@ -227,6 +253,9 @@ def check():
         if path.suffix == ".css":
             for match in re.finditer(CSS_RESOURCE, text):
                 errors.append(f"{name}: CSS loads a resource: {match.group()!r}")
+        if path in pages:
+            for match in re.finditer(OVERCLAIM, " ".join(pages[path].text)):
+                errors.append(f"{name}: overclaiming word {match.group()!r}")
         for label, pattern in FORBIDDEN.items():
             for match in (m for part in searched for m in re.finditer(pattern, part)):
                 if label == "other e-mail" and match.group().rstrip(".") == ALLOWED_EMAIL:

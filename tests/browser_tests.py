@@ -75,20 +75,31 @@ def main(base, axe_path=None):
                     fails.append(f"{start} -> {code}: {page.url} lang={lang}")
         record("T-03", "Language switch from every page", fails, f"{n} switches: same page opened, html lang changed")
 
-        # T-04 root language selector
+        # T-04 root page opens the English home page at once, with and without JavaScript (CHG-01)
         fails = []
-        for code in LANGS:
-            page.goto(base)
-            page.click(f'.tiles a[hreflang="{code}"]')
-            if not page.url.endswith(f"/{code}/index.html"):
-                fails.append(f"{code}: {page.url}")
-        record("T-04", "Root language selector", fails, "3 tiles open kk, ru and en home pages")
+        for label, context in (("JS on", ctx), ("JS off", browser.new_context(java_script_enabled=False))):
+            tab = context.new_page()
+            tab.goto(base)
+            try:
+                tab.wait_for_url("**/en/index.html", timeout=3000)
+            except Exception:
+                fails.append(f"{label}: stayed on {tab.url}")
+            if tab.get_attribute("html", "lang") != "en":
+                fails.append(f"{label}: lang {tab.get_attribute('html', 'lang')}")
+            tab.close()
+        root = page.request.get(base).text()
+        for want in ('<meta http-equiv="refresh" content="0; url=en/index.html">',
+                     '<link rel="canonical" href="https://ilyas-50.github.io/personal-website/en/index.html">',
+                     'href="en/index.html"', 'href="kk/index.html"', 'href="ru/index.html"'):
+            if want not in root:
+                fails.append(f"root page lacks {want}")
+        record("T-04", "Root page redirects to English", fails, "root URL opens en/index.html at once with and without JavaScript; meta refresh 0, canonical URL and visible fallback links to en, kk, ru")
 
         # T-05 responsive: no horizontal scroll, no element wider than the viewport
         fails = []
         for w in WIDTHS:
             vp = browser.new_page(viewport={"width": w, "height": 800})
-            for path in [""] + all_pages:
+            for path in all_pages:
                 vp.goto(base + path)
                 sw = vp.evaluate("document.documentElement.scrollWidth")
                 wide = vp.evaluate("""w=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>w+0.5&&getComputedStyle(e).position!=='absolute').map(e=>e.tagName+'.'+e.className).slice(0,3)""", w)
@@ -97,12 +108,12 @@ def main(base, axe_path=None):
                 if sw > w or wide or menu:
                     fails.append(f"{w}px {path or '/'}: scrollWidth {sw} {wide} clipped {menu}")
             vp.close()
-        record("T-05", "Responsive layout 320/360/768/1366 px", fails, f"{len(WIDTHS) * 16} page views: no horizontal scrolling, no element past the viewport, no clipped menu item")
+        record("T-05", "Responsive layout 320/360/768/1366 px", fails, f"{len(WIDTHS) * 15} page views: no horizontal scrolling, no element past the viewport, no clipped menu item")
 
         # T-06 touch targets >= 44 px, body text >= 16 px (NFR-02)
         fails = []
         vp = browser.new_page(viewport={"width": 360, "height": 800})
-        for path in [""] + all_pages:
+        for path in all_pages:
             vp.goto(base + path)
             small = vp.evaluate("""[...document.querySelectorAll('a,button,input,textarea')].filter(e=>e.offsetParent&&!e.matches('p a:not(.button)')&&!e.classList.contains('skip-link')).map(e=>{const r=e.getBoundingClientRect();return [e.textContent.trim().slice(0,15),Math.round(r.width),Math.round(r.height)]}).filter(x=>x[1]<44||x[2]<44)""")
             size = vp.evaluate("parseFloat(getComputedStyle(document.body).fontSize)")
@@ -111,15 +122,29 @@ def main(base, axe_path=None):
         vp.close()
         record("T-06", "Touch targets and text size", fails, "all buttons, menu and form controls >= 44x44 px; body text 16 px (inline links in sentences excepted, WCAG 2.5.8)")
 
-        # T-07 Home content (AC-03)
+        # T-07 Home content (AC-03, CHG-01): sections in order, list sizes, role line and city
         fails = []
-        for lang, name, goal in (("en", "Yelubayev Ilyas", "DevOps engineer"), ("ru", "Елубаев Ильяс", "DevOps-инженером"), ("kk", "Елубаев Ильяс", "DevOps инженері")):
+        headings = {"en": ["About me", "Currently working on", "Skills and tools", "Beyond technology", "Goals", "Contact"],
+                    "ru": ["Обо мне", "Сейчас работаю над", "Навыки и инструменты", "Вне технологий", "Цели", "Контакты"],
+                    "kk": ["Мен туралы", "Қазір немен айналысамын", "Дағдылар мен құралдар", "Технологиядан тыс", "Мақсаттар", "Байланыс"]}
+        hero = {"en": ("Yelubayev Ilyas", "Almaty, Kazakhstan"), "ru": ("Елубаев Ильяс", "Алматы, Казахстан"),
+                "kk": ("Елубаев Ильяс", "Алматы, Қазақстан")}
+        for lang in LANGS:
             page.goto(base + f"{lang}/index.html")
-            text = page.inner_text("main")
-            for want in (name, "DevOps", "Linux", "Docker", goal):
-                if want not in text:
-                    fails.append(f"{lang}: '{want}' missing")
-        record("T-07", "Home: name, interests, goal", fails, "name, DevOps, Linux, Docker and the DevOps engineer goal shown in 3 languages")
+            found = page.locator("main h2").all_inner_texts()
+            if found != headings[lang]:
+                fails.append(f"{lang}: headings {found}")
+            name, city = hero[lang]
+            if page.inner_text("main h1") != name or page.inner_text(".location") != city or not page.inner_text(".role").strip():
+                fails.append(f"{lang}: hero name, role or city")
+            sizes = page.evaluate("[...document.querySelectorAll('main .list')].map(u=>u.children.length)")
+            chips = page.evaluate("[...document.querySelectorAll('.skill-group .chips')].map(u=>u.children.length)")
+            if sizes != [4, 3, 3, 5] or chips != [5, 7, 5, 2]:
+                fails.append(f"{lang}: list sizes {sizes}, skill groups {chips}")
+            last = page.evaluate("[...document.querySelectorAll('main section')].pop().querySelectorAll('.actions a').length")
+            if last != 3:
+                fails.append(f"{lang}: contact buttons in last section: {last}")
+        record("T-07", "Home: sections, role, city, contact buttons", fails, "6 sections in order in 3 languages; 4 interests, 3 current items, 4 skill groups (5/7/5/2 tools), 3 hobbies, 5 goals; role line and city; 3 contact buttons last")
 
         # T-08 Education (AC-05, AC-06)
         fails = []
@@ -151,7 +176,15 @@ def main(base, axe_path=None):
                 fails.append(f"{lang}: repository link {href}")
             if re.search(r"(?i)\bdeploys\b|deployed to|развёрнут|развернут|орналастырылды", text):
                 fails.append(f"{lang}: deployment claim")
-        record("T-09", "Projects: pipeline, tools, repository", fails, "5 built stages plus deploy marked planned; GitLab CI, SonarQube, Nexus, Vault and the repository link in 3 languages; no deployment claim")
+            # CHG-01: three project cards; server with 5 features; activities include the Startup Club
+            titles = page.locator(".project-title").count()
+            features = page.locator('[aria-labelledby="server-heading"] .list li').count()
+            activities = page.locator("main .grid section:last-child .list li").all_inner_texts()
+            if titles != 3 or features != 5 or not any("Startup Club" in a for a in activities):
+                fails.append(f"{lang}: {titles} projects, {features} server features, activities {activities}")
+            if "Playwright" not in page.inner_text('[aria-labelledby="schedule-heading"]'):
+                fails.append(f"{lang}: schedule card without Playwright")
+        record("T-09", "Projects: three project cards, pipeline, tools, repository", fails, "3 project cards (devops-api, home server with 5 features, schedule monitoring); 5 built stages plus deploy marked planned; GitLab CI, SonarQube, Nexus, Vault and the repository link in 3 languages; no deployment claim")
 
         # T-10 contact form: empty input (AC-09)
         fails = []
@@ -233,7 +266,7 @@ def main(base, axe_path=None):
             axe = open(axe_path, encoding="utf-8").read()
             for w in (360, 1366):
                 vp = browser.new_page(viewport={"width": w, "height": 800})
-                for path in [""] + all_pages + ["no-such-page.html"]:
+                for path in all_pages + ["no-such-page.html"]:
                     vp.goto(base + path); vp.add_script_tag(content=axe)
                     res = vp.evaluate("async()=>(await axe.run(document,{runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']})).violations.map(v=>v.id+':'+v.nodes.length)")
                     n += 1
@@ -245,7 +278,7 @@ def main(base, axe_path=None):
         # T-15 keyboard: skip link first, every control reachable with visible focus (AC-12)
         fails = []
         kb = browser.new_page(viewport={"width": 360, "height": 800})
-        for path in [""] + all_pages:
+        for path in all_pages:
             kb.goto(base + path)
             focusable = kb.evaluate("[...document.querySelectorAll('a[href],button,input,textarea')].filter(e=>e.offsetParent||e.classList.contains('skip-link')).length")
             kb.keyboard.press("Tab")
@@ -268,7 +301,7 @@ def main(base, axe_path=None):
             if reached < focusable:
                 fails.append(f"{path or '/'}: reached {reached} of {focusable} controls")
         kb.close()
-        record("T-15", "Keyboard and skip link", fails, "on 16 pages: first Tab is the skip link, Enter moves focus to main, Tab reaches every control with a 3 px outline")
+        record("T-15", "Keyboard and skip link", fails, "on 15 pages: first Tab is the skip link, Enter moves focus to main, Tab reaches every control with a 3 px outline")
 
         # T-16 without JavaScript (NFR-08)
         fails = []
@@ -288,7 +321,7 @@ def main(base, axe_path=None):
 
         # T-17 console errors and 404 for unknown paths
         fails = []
-        for path in [""] + all_pages:
+        for path in all_pages:
             page.goto(base + path)
         if console:
             fails.append(f"console errors: {console[:3]}")
@@ -303,7 +336,7 @@ def main(base, axe_path=None):
             page.click(f'section[lang="{code}"] a')
             if not page.url.endswith(f"/{code}/index.html"):
                 fails.append(f"404 -> {code}: {page.url}")
-        record("T-17", "No script errors; 404 page", fails, "no console errors on 16 pages; unknown URL returns 404 with the styled trilingual page; its 3 links open the home pages")
+        record("T-17", "No script errors; 404 page", fails, "no console errors on 15 pages; unknown URL returns 404 with the styled trilingual page; its 3 links open the home pages")
         browser.close()
 
 

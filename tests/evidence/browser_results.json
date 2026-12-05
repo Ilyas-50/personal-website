@@ -13,15 +13,15 @@
  },
  {
   "id": "T-04",
-  "name": "Root language selector",
+  "name": "Root page redirects to English",
   "passed": true,
-  "actual": "3 tiles open kk, ru and en home pages"
+  "actual": "root URL opens en/index.html at once with and without JavaScript; meta refresh 0, canonical URL and visible fallback links to en, kk, ru"
  },
  {
   "id": "T-05",
   "name": "Responsive layout 320/360/768/1366 px",
   "passed": true,
-  "actual": "64 page views: no horizontal scrolling, no element past the viewport, no clipped menu item"
+  "actual": "60 page views: no horizontal scrolling, no element past the viewport, no clipped menu item"
  },
  {
   "id": "T-06",
@@ -31,9 +31,9 @@
  },
  {
   "id": "T-07",
-  "name": "Home: name, interests, goal",
+  "name": "Home: sections, role, city, contact buttons",
   "passed": true,
-  "actual": "name, DevOps, Linux, Docker and the DevOps engineer goal shown in 3 languages"
+  "actual": "6 sections in order in 3 languages; 4 interests, 3 current items, 4 skill groups (5/7/5/2 tools), 3 hobbies, 5 goals; role line and city; 3 contact buttons last"
  },
  {
   "id": "T-08",
@@ -43,9 +43,9 @@
  },
  {
   "id": "T-09",
-  "name": "Projects: pipeline, tools, repository",
+  "name": "Projects: three project cards, pipeline, tools, repository",
   "passed": true,
-  "actual": "5 built stages plus deploy marked planned; GitLab CI, SonarQube, Nexus, Vault and the repository link in 3 languages; no deployment claim"
+  "actual": "3 project cards (devops-api, home server with 5 features, schedule monitoring); 5 built stages plus deploy marked planned; GitLab CI, SonarQube, Nexus, Vault and the repository link in 3 languages; no deployment claim"
  },
  {
   "id": "T-10",
@@ -75,13 +75,13 @@
   "id": "T-14",
   "name": "Accessibility: axe-core WCAG 2.2 AA",
   "passed": true,
-  "actual": "34 page views at 360 and 1366 px: 0 violations (contrast, lang, names, landmarks, alt)"
+  "actual": "32 page views at 360 and 1366 px: 0 violations (contrast, lang, names, landmarks, alt)"
  },
  {
   "id": "T-15",
   "name": "Keyboard and skip link",
   "passed": true,
-  "actual": "on 16 pages: first Tab is the skip link, Enter moves focus to main, Tab reaches every control with a 3 px outline"
+  "actual": "on 15 pages: first Tab is the skip link, Enter moves focus to main, Tab reaches every control with a 3 px outline"
  },
  {
   "id": "T-16",
@@ -93,6 +93,6 @@
   "id": "T-17",
   "name": "No script errors; 404 page",
   "passed": true,
-  "actual": "no console errors on 16 pages; unknown URL returns 404 with the styled trilingual page; its 3 links open the home pages"
+  "actual": "no console errors on 15 pages; unknown URL returns 404 with the styled trilingual page; its 3 links open the home pages"
  }
 ]

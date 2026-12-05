@@ -36,6 +36,9 @@ FAULTS = (
     ("CSS import", "dist/assets/style.css", None, "\n@import url(https://example.com/a.css);\n", "CSS loads a resource"),
     ("wrong language link", HOME, 'href="../ru/index.html"', 'href="../ru/privacy.html"', "language link ru"),
     ("delayed root redirect", "dist/index.html", 'content="0; url=en/index.html"', 'content="5; url=en/index.html"', "meta refresh is"),
+    ("overclaiming word", HOME, END, "<p>Passionate DevOps expert</p></main>", "overclaiming word"),
+    ("missing project card", "dist/en/projects.html", 'class="project-title"', 'class="title"', "x project-title"),
+    ("missing Home section", HOME, "<h2>", "<h3>", "x h2"),
     ("wrong canonical", "dist/index.html", 'personal-website/en/index.html"', 'personal-website/ru/index.html"', "canonical is"),
 )
 
