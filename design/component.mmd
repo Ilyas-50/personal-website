@@ -8,7 +8,7 @@ flowchart TB
   subgraph Dist["dist/ (generated static files)"]
     L["index.html: language selector"]
     P["en/, ru/, kk/: 5 pages each"]
-    E["404.html, assets/, vercel.json"]
+    E["404.html, assets/"]
   end
   I --> B
   TP --> B
@@ -16,6 +16,6 @@ flowchart TB
   B --> L
   B --> P
   B --> E
-  Dist -- "Git push or Vercel CLI" --> H["Vercel hosting"]
+  Dist -- "git push to main, GitHub Actions" --> H["GitHub Pages hosting"]
   Br["Visitor's browser"] -- HTTPS --> H
   Br -- "mailto link" --> M["Visitor's e-mail app"]
