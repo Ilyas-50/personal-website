@@ -13,11 +13,13 @@ https://ilyas-50.github.io/personal-website/ or a local copy served under that p
 import json
 import re
 import sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 LANGS = ("en", "ru", "kk")
 PAGES = ("index.html", "education.html", "projects.html", "contact.html", "privacy.html")
 WIDTHS = (320, 360, 768, 1366)
+RESULTS = Path(__file__).resolve().parent / "evidence" / "browser_results.json"
 EMAIL = "ilyasworkspace50@gmail.com"
 NAV_CAPTURE = "window.__nav=[];if(window.navigation)navigation.addEventListener('navigate',e=>window.__nav.push(e.destination.url));"
 ERRORS = {
@@ -309,7 +311,7 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     main(sys.argv[1].rstrip("/") + "/", sys.argv[2] if len(sys.argv) > 2 else None)
-    json.dump(results, open("browser_results.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(results, open(RESULTS, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
     failed = sum(not r["passed"] for r in results)
     print(f"{len(results) - failed} passed, {failed} failed")
     sys.exit(1 if failed else 0)
